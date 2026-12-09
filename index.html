@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Superstars Highroller</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0d0520;color:#e8e0f0;font-family:'Segoe UI',Tahoma,sans-serif;min-height:100vh}
+  .top-bar{background:linear-gradient(135deg,#1a0a2e 60%,#2d0060);padding:14px 18px 10px;border-bottom:2px solid #f0c040}
+  .top-bar h1{color:#f0c040;font-size:1.35rem;font-weight:800;letter-spacing:.5px}
+  .top-bar .sub{color:#c0a0e8;font-size:.82rem;margin-top:3px}
+  .nav{display:flex;gap:4px;padding:10px 14px 0;background:#120330;border-bottom:2px solid #2d0060;flex-wrap:wrap}
+  .nav-btn{padding:9px 18px;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-weight:700;font-size:.85rem;
+           background:#1a0a2e;color:#c0a0e8;transition:background .2s,color .2s}
+  .nav-btn:hover{background:#2d0060;color:#f0c040}
+  .nav-btn.active{background:#2d0060;color:#ffd700;border-bottom:3px solid #ffd700}
+  .tab-panel{display:none;padding:16px 18px;animation:fadeIn .2s}
+  .tab-panel.active{display:block}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .loading{text-align:center;padding:40px 20px;color:#9070c0;font-style:italic}
+  .error{background:#3a0020;border:1px solid #cc0040;border-radius:8px;padding:12px 16px;color:#ff8080;margin:12px 0}
+  .card{background:#1a0a2e;border:1px solid #3d1a6e;border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .card-head{background:#250050;padding:10px 16px;color:#ffd700;font-weight:700;font-size:1rem;border-bottom:1px solid #3d1a6e}
+  .card-body{padding:14px 16px}
+  /* Leaderboard */
+  .cycle-block{margin-bottom:20px}
+  .cycle-sep{text-align:center;padding:5px;font-size:.78rem;color:#8060a8;letter-spacing:1px;margin:8px 0 4px}
+  .cycle-sep.year{color:#a090c0;font-size:.85rem;font-weight:700;border-top:1px solid #2d0060;padding-top:8px;margin-top:14px}
+  .cycle-sep.quarter{color:#9070b8;border-top:1px solid #200040;padding-top:5px;margin-top:8px}
+  .cycle-head{background:#250050;border-left:4px solid #9000ff;border-radius:0 8px 8px 0;padding:8px 14px;
+              color:#c0a0ff;font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .cycle-head.current{background:#3a007a;border-left:4px solid #ffd700;color:#ffd700;font-size:1rem}
+  table{width:100%;border-collapse:collapse;font-size:.87rem}
+  th{background:#1a0a2e;color:#f0c040;padding:7px 10px;text-align:left;font-size:.8rem;border-bottom:2px solid #3d1a6e}
+  td{padding:6px 10px;border-bottom:1px solid #250050;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:nth-child(even) td{background:#160828}
+  tr:nth-child(odd) td{background:#1a0a2e}
+  tr.qualified td{background:#2a1a00!important;font-weight:700;color:#ffe080}
+  tr.champion td{background:#3a2a00!important;font-weight:800;color:#ffd700;font-size:.95rem}
+  .medal{font-size:1rem}
+  .ticket-badge{background:#3a1a00;color:#ffd700;padding:2px 7px;border-radius:12px;font-size:.8rem;font-weight:700}
+  .pts{text-align:right;font-variant-numeric:tabular-nums}
+  /* Dashboard */
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+  .metric-box{background:#1a0a2e;border:1px solid #3d1a6e;border-radius:8px;padding:14px 16px;text-align:center}
+  .metric-box .val{font-size:2rem;font-weight:800;color:#ffd700;line-height:1.1}
+  .metric-box .lbl{font-size:.8rem;color:#9070c0;margin-top:4px}
+  /* Schedule */
+  .sched-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #250050}
+  .sched-row:last-child{border-bottom:none}
+  .sched-row.monthly{background:#1f0a00;border-left:3px solid #ffd700}
+  .sched-row.processed{opacity:.6}
+  .sched-type{width:80px;text-align:center;font-size:.75rem;font-weight:700;padding:2px 6px;border-radius:10px}
+  .sched-type.satellite{background:#2d0060;color:#c0a0ff}
+  .sched-type.monthly{background:#3a1a00;color:#ffd700}
+  .sched-date{width:140px;font-size:.82rem;color:#c0a0e8;flex-shrink:0}
+  .sched-name{flex:1;font-size:.85rem}
+  .sched-status{font-size:.75rem;width:80px;text-align:center}
+  .status-done{color:#40cc80}
+  .status-pending{color:#8060a8}
+  .status-canceled{color:#cc4040;text-decoration:line-through}
+  /* Responsive */
+  @media(max-width:600px){
+    .nav-btn{padding:7px 11px;font-size:.78rem}
+    .top-bar h1{font-size:1.1rem}
+    th,td{padding:5px 7px;font-size:.8rem}
+    .metric-box .val{font-size:1.5rem}
+    .sched-name{display:none}
+  }
+  .last-updated{text-align:right;font-size:.74rem;color:#6040a0;margin-top:8px}
+  .cycle-count{font-size:.8rem;color:#9070c0;margin-left:8px;font-weight:400}
+  .no-data{color:#6040a0;font-style:italic;padding:20px;text-align:center}
+  .qualified-banner{background:#3a2000;border:1px solid #ffd700;border-radius:8px;padding:10px 14px;
+                     margin-bottom:12px;color:#ffd700;font-weight:700;font-size:.9rem}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>⭐ Monthly Superstars Highroller</h1>
+  <div class="sub" id="topSub">Loading...</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('leaderboard')">🏆 Leaderboard</button>
+  <button class="nav-btn" onclick="switchTab('halloffame')">🏅 Hall of Fame</button>
+  <button class="nav-btn" onclick="switchTab('alltimestats')">📡 Sat Stats</button>
+  <button class="nav-btn" onclick="switchTab('schedule')">📅 Schedule</button>
+  <button class="nav-btn" onclick="switchTab('dashboard')">📊 Dashboard</button>
+</div>
+
+<div id="tab-leaderboard" class="tab-panel active"><div class="loading">Loading leaderboard...</div></div>
+<div id="tab-halloffame"  class="tab-panel"><div class="loading">Loading Hall of Fame...</div></div>
+<div id="tab-alltimestats" class="tab-panel"><div class="loading">Loading stats...</div></div>
+<div id="tab-schedule"    class="tab-panel"><div class="loading">Loading schedule...</div></div>
+<div id="tab-dashboard"   class="tab-panel"><div class="loading">Loading dashboard...</div></div>
+
+<script>
+const GAS_API = 'https://script.google.com/macros/s/AKfycbywolzuh9E97lLsPB3Xv9t9Vcbc0cYArBdoJg8YhV6VtAp1DS9qHu87GSS3KL6-UZSH/exec';
+const loaded = {};
+let activeTab = 'leaderboard';
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => { if (b.textContent.toLowerCase().indexOf(tabKey(tab)) !== -1) b.classList.add('active'); });
+  activeTab = tab;
+  if (!loaded[tab]) { loaded[tab] = true; loadTab(tab); }
+}
+
+function tabKey(t) {
+  const m = {leaderboard:'leaderboard',halloffame:'hall',alltimestats:'sat',schedule:'schedule',dashboard:'dashboard'};
+  return m[t] || t;
+}
+
+function api(action) {
+  return fetch(GAS_API + '?action=' + action).then(r => r.json());
+}
+
+function fmtNum(n) { return Number(n).toLocaleString(); }
+
+function medal(pos) {
+  if (pos === 1) return '🥇';
+  if (pos === 2) return '🥈';
+  if (pos === 3) return '🥉';
+  return pos;
+}
+
+// ── LEADERBOARD ───────────────────────────────────────────────────
+function loadTab(tab) {
+  if (tab === 'leaderboard')   loadLeaderboard();
+  else if (tab === 'halloffame')   loadHallOfFame();
+  else if (tab === 'alltimestats') loadAllTimeStats();
+  else if (tab === 'schedule')     loadSchedule();
+  else if (tab === 'dashboard')    loadDashboard();
+}
+
+function loadLeaderboard() {
+  const el = document.getElementById('tab-leaderboard');
+  api('leaderboard').then(d => {
+    if (d.error) { el.innerHTML = `<div class="error">Error: ${d.error}</div>`; return; }
+    if (!d.cycles || d.cycles.length === 0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
+
+    let html = '';
+    let renderedYear = null, renderedQuarter = null;
+
+    d.cycles.forEach(cycle => {
+      const y = String(cycle.year), q = cycle.quarter;
+      if (y !== renderedYear) {
+        renderedYear = y; renderedQuarter = null;
+        html += `<div class="cycle-sep year">━━━ ${y} ━━━</div>`;
+      }
+      if (q !== renderedQuarter) {
+        renderedQuarter = q;
+        html += `<div class="cycle-sep quarter">— ${q} —</div>`;
+      }
+      const hClass = cycle.isCurrent ? 'cycle-head current' : 'cycle-head';
+      const hText  = (cycle.isCurrent ? '⭐ CURRENT — ' : '') + cycle.label + ' Satellites  →  Finale: ' + cycle.finaleLabel;
+      html += `<div class="${hClass}">${hText}</div>`;
+
+      const qualified = cycle.entries.filter(e => e.tickets > 0);
+      if (qualified.length > 0 && cycle.isCurrent) {
+        html += `<div class="qualified-banner">🎫 ${qualified.length} player${qualified.length > 1 ? 's have' : ' has'} earned a ticket this cycle</div>`;
+      }
+
+      html += `<table><thead><tr><th>Rank</th><th>Player</th><th class="pts">Points</th><th>Tickets</th><th>Played</th></tr></thead><tbody>`;
+      cycle.entries.forEach((e, i) => {
+        const r    = i + 1;
+        const cls  = r === 1 ? 'champion' : e.tickets > 0 ? 'qualified' : '';
+        const tix  = e.tickets > 0 ? `<span class="ticket-badge">🎫 ${e.tickets}</span>` : '—';
+        const med  = r <= 3 ? medal(r) + ' ' : '';
+        html += `<tr class="${cls}"><td>${med}${r}</td><td>${e.player}</td><td class="pts">${fmtNum(e.points)}</td><td>${tix}</td><td style="text-align:center">${e.played}</td></tr>`;
+      });
+      html += `</tbody></table><br>`;
+    });
+    html += `<div class="last-updated">Data from Google Sheets leaderboard</div>`;
+    el.innerHTML = html;
+
+    // Update top subtitle
+    const cur = d.cycles.find(c => c.isCurrent);
+    if (cur) document.getElementById('topSub').textContent = 'Current cycle: ' + cur.label + '  →  Finale: ' + cur.finaleLabel;
+  }).catch(e => { el.innerHTML = `<div class="error">${e.message}</div>`; });
+}
+
+// ── HALL OF FAME ───────────────────────────────────────────────────
+function loadHallOfFame() {
+  const el = document.getElementById('tab-halloffame');
+  api('halloffame').then(d => {
+    if (d.error) { el.innerHTML = `<div class="error">Error: ${d.error}</div>`; return; }
+    if (!d.events || d.events.length === 0) { el.innerHTML = '<div class="no-data">No monthly finale results yet.</div>'; return; }
+    let html = '', renderedYear = null;
+    d.events.forEach(ev => {
+      const y = String(ev.year);
+      if (y !== renderedYear) { renderedYear = y; html += `<div class="cycle-sep year">━━━ ${y} ━━━</div>`; }
+      html += `<div class="card"><div class="card-head">📅 ${ev.label} Cycle — Finale: ${ev.finaleLabel} <span style="font-weight:400;color:#9070c0;font-size:.85rem">${ev.numPlayers} players</span></div><div class="card-body">`;
+      html += `<table><thead><tr><th>Pos</th><th>Player</th><th class="pts">Points</th><th>Prize</th></tr></thead><tbody>`;
+      ev.entries.forEach(e => {
+        const cls = e.position === 1 ? 'champion' : '';
+        const prz = e.isTicket ? `<span class="ticket-badge">🎫 ${e.prize}</span>` : e.prize;
+        html += `<tr class="${cls}"><td>${medal(e.position)}</td><td>${e.player}</td><td class="pts">${fmtNum(e.points)}</td><td>${prz}</td></tr>`;
+      });
+      html += `</tbody></table></div></div>`;
+    });
+    el.innerHTML = html;
+  }).catch(e => { el.innerHTML = `<div class="error">${e.message}</div>`; });
+}
+
+// ── ALL-TIME STATS ─────────────────────────────────────────────────
+function loadAllTimeStats() {
+  const el = document.getElementById('tab-alltimestats');
+  api('alltimestats').then(d => {
+    if (d.error) { el.innerHTML = `<div class="error">Error: ${d.error}</div>`; return; }
+    if (!d.players || d.players.length === 0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
+    let html = `<div class="card"><div class="card-head">📡 All-Time Satellite Stats <span style="font-weight:400;color:#9070c0;font-size:.85rem">${d.players.length} players</span></div><div class="card-body">`;
+    html += `<table><thead><tr><th>Rank</th><th>Player</th><th class="pts">Points</th><th>Tickets</th><th>Sats</th><th>Wins</th><th>Top 3</th><th>Cycles</th></tr></thead><tbody>`;
+    d.players.forEach((p, i) => {
+      const r   = i + 1;
+      const cls = r === 1 ? 'champion' : p.satTickets > 0 ? 'qualified' : '';
+      const tix = p.satTickets > 0 ? `<span class="ticket-badge">🎫 ${p.satTickets}</span>` : '0';
+      const med = r <= 3 ? medal(r) + ' ' : '';
+      html += `<tr class="${cls}"><td>${med}${r}</td><td>${p.player}</td><td class="pts">${fmtNum(p.satPoints)}</td><td>${tix}</td><td style="text-align:center">${p.satPlayed}</td><td style="text-align:center">${p.monthlyWins > 0 ? '🏆 ' + p.monthlyWins : '—'}</td><td style="text-align:center">—</td><td style="text-align:center">${p.cyclesActive}</td></tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+    el.innerHTML = html;
+  }).catch(e => { el.innerHTML = `<div class="error">${e.message}</div>`; });
+}
+
+// ── SCHEDULE ───────────────────────────────────────────────────────
+function loadSchedule() {
+  const el = document.getElementById('tab-schedule');
+  api('schedule').then(d => {
+    if (d.error) { el.innerHTML = `<div class="error">Error: ${d.error}</div>`; return; }
+    if (!d.schedule || d.schedule.length === 0) { el.innerHTML = '<div class="no-data">No schedule yet.</div>'; return; }
+    let html = `<div class="card"><div class="card-head">📅 Tournament Schedule</div><div class="card-body">`;
+    let lastCycle = null;
+    d.schedule.forEach(s => {
+      if (s.cycle !== lastCycle) {
+        lastCycle = s.cycle;
+        const pd = parseCycle(s.cycle);
+        html += `<div class="cycle-sep${s.type === 'monthly' ? '' : ''}">${pd ? pd.label + ' Cycle' : s.cycle}</div>`;
+      }
+      const isMon    = s.type === 'monthly';
+      const isDone   = s.elapsed;
+      const isCan    = s.notes.toUpperCase().indexOf('CANCELED') !== -1;
+      const noId     = !s.tid || s.tid === 'TBD';
+      const rowClass = isMon ? 'sched-row monthly' + (isDone ? ' processed' : '') : 'sched-row' + (isDone ? ' processed' : '');
+      const typeHtml = `<span class="sched-type ${s.type}">${isMon ? '🏆 Monthly' : '🛰 Satellite'}</span>`;
+      const dateStr  = s.date ? s.date.replace('T', ' ').slice(0, 16) + ' ET' : '—';
+      const statusHtml = isCan ? '<span class="status-canceled">CANCELED</span>'
+                       : isDone ? '<span class="status-done">✅ Done</span>'
+                       : noId   ? '<span class="status-pending">⏳ No ID</span>'
+                       :          '<span class="status-pending">⏳ Upcoming</span>';
+      const name = s.name || (isMon ? 'Monthly Highroller Finale' : 'MSH Satellite');
+      html += `<div class="${rowClass}">${typeHtml}<div class="sched-date">${dateStr}</div><div class="sched-name">${name}</div><div class="sched-status">${statusHtml}</div></div>`;
+    });
+    html += `</div></div>`;
+    el.innerHTML = html;
+  }).catch(e => { el.innerHTML = `<div class="error">${e.message}</div>`; });
+}
+
+function parseCycle(cycle) {
+  if (!cycle) return null;
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const parts = cycle.split('-');
+  if (parts.length < 2) return null;
+  const y = parseInt(parts[0]), m = parseInt(parts[1]);
+  if (isNaN(y) || isNaN(m)) return null;
+  return { label: months[m-1] + ' ' + y };
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────
+function loadDashboard() {
+  const el = document.getElementById('tab-dashboard');
+  api('dashboard').then(d => {
+    if (d.error) { el.innerHTML = `<div class="error">Error: ${d.error}</div>`; return; }
+    let html = `<div class="card"><div class="card-head">⭐ Current Cycle: ${d.cycleLabel} — Finale: ${d.finaleLabel}</div><div class="card-body">`;
+    html += `<div class="metric-grid">
+      <div class="metric-box"><div class="val">${d.qualifiedPlayers.length}</div><div class="lbl">Qualified This Cycle 🎫</div></div>
+      <div class="metric-box"><div class="val">${d.allTimeFinales}</div><div class="lbl">Finales Played</div></div>
+      <div class="metric-box"><div class="val">${d.allTimePlayers}</div><div class="lbl">All-Time Players</div></div>
+      <div class="metric-box"><div class="val">${d.allTimeTickets}</div><div class="lbl">All-Time Tickets Awarded</div></div>
+    </div>`;
+
+    if (d.qualifiedPlayers.length > 0) {
+      html += `<div class="card-head" style="margin-top:10px">🎫 Current Cycle Qualified Players</div>`;
+      html += `<table><thead><tr><th>Rank</th><th>Player</th><th>Tickets</th><th class="pts">Points</th></tr></thead><tbody>`;
+      d.qualifiedPlayers.forEach((p, i) => {
+        html += `<tr class="${i === 0 ? 'champion' : 'qualified'}"><td>${i+1}</td><td>${p.player}</td><td><span class="ticket-badge">🎫 ${p.tickets}</span></td><td class="pts">${fmtNum(p.points)}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+    } else {
+      html += `<div class="no-data">No ticket winners yet this cycle.</div>`;
+    }
+    html += `</div></div>`;
+    html += `<div class="last-updated">Last updated: ${d.lastUpdated}</div>`;
+    el.innerHTML = html;
+  }).catch(e => { el.innerHTML = `<div class="error">${e.message}</div>`; });
+}
+
+// ── INIT ───────────────────────────────────────────────────────────
+loaded['leaderboard'] = true;
+loadTab('leaderboard');
+</script>
+</body>
+</html>
