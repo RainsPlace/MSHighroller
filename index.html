@@ -197,6 +197,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 }
 .sched-row.monthly{background:#1f0a00;border-color:var(--gold2);border-width:2px}
 .sched-row.past{opacity:.4;border-color:var(--border2)}
+.sched-row.canceled{opacity:.35;border-color:var(--border2)}
 .sched-row.sched-next-up{background:#1e0d35;border-color:var(--gold2);border-width:2px}
 .sched-left{display:flex;flex-direction:column;gap:3px}
 .sched-type-badge{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:10px;width:fit-content}
@@ -785,7 +786,7 @@ function loadSchedule() {
       const noId   = !s.tid || s.tid==='TBD';
       const isNext = !isDone && !isCan && !nextFound;
       if (isNext) nextFound = true;
-      const rowCls = `sched-row${isMon?' monthly':''}${isDone?' past':''}${isNext?' sched-next-up':''}`;
+      const rowCls = `sched-row${isMon?' monthly':''}${isDone?' past':''}${isCan?' canceled':''}${isNext?' sched-next-up':''}`;
       const typeBadge = isMon ? `<span class="sched-type-badge monthly">🏆 Monthly</span>`
                       : isFr  ? `<span class="sched-type-badge freeroll">🎁 Freeroll</span>`
                       :         `<span class="sched-type-badge satellite">🛰 Satellite</span>`;
