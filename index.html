@@ -387,7 +387,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div class="nav-section">Rankings</div>
     <button class="nav-item active" data-page="latestresults">🎯 Latest Results</button>
     <button class="nav-item" data-page="leaderboard">🏆 Leaderboard</button>
-    <button class="nav-item" data-page="alltimestats">📡 Sat Stats</button>
+    <button class="nav-item" data-page="alltimestats">📡 Satellite Stats</button>
 
     <div class="nav-section">Results</div>
     <button class="nav-item" data-page="halloffame">🏅 Hall of Fame</button>
@@ -431,7 +431,7 @@ const PAGE_LABELS = {
   latestresults:'🎯 Latest Results',
   leaderboard:  '🏆 Leaderboard',
   halloffame:   '🏅 Hall of Fame',
-  alltimestats: '📡 Sat Stats',
+  alltimestats: '📡 Satellite Stats',
   ticketwinners:'🎫 Ticket Winners',
   schedule:     '📅 Schedule',
   forumpost:    '📝 Forum Post',
@@ -791,10 +791,11 @@ function loadAllTimeStats() {
       <th class="sortable" data-col="1">Player</th>
       <th class="sortable num" data-col="2" data-type="num">Points</th>
       <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
-      <th class="sortable ctr" data-col="4" data-type="num">Sats Played</th>
-      <th class="sortable ctr" data-col="5" data-type="num">Monthly Wins</th>
-      <th class="sortable ctr" data-col="6" data-type="num">Finales</th>
-      <th class="sortable ctr" data-col="7" data-type="num">Cycles</th>
+      <th class="sortable num" data-col="4" data-type="num">Chips Won</th>
+      <th class="sortable ctr" data-col="5" data-type="num">Sats Played</th>
+      <th class="sortable ctr" data-col="6" data-type="num">Monthly Wins</th>
+      <th class="sortable ctr" data-col="7" data-type="num">Finales</th>
+      <th class="sortable ctr" data-col="8" data-type="num">Cycles</th>
     </tr></thead><tbody>`;
     d.players.forEach((p, i) => {
       const r   = i + 1;
@@ -804,11 +805,13 @@ function loadAllTimeStats() {
       const ptsDisplay = (p.satPoints === 0 && p.satPlayed === 0 && p.satTickets > 0)
         ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
         : fmtNum(p.satPoints);
+      const chips = p.satChips > 0 ? fmtNum(p.satChips) : '—';
       html += `<tr class="${cls}">
         <td class="ctr" data-val="${r}">${med}${r}</td>
         <td>${esc(p.player)}</td>
         <td class="num" data-val="${p.satPoints}">${ptsDisplay}</td>
         <td class="ctr" data-val="${p.satTickets}">${p.satTickets>0?`<span class="badge-ticket">🎫 ${p.satTickets}</span>`:'—'}</td>
+        <td class="num" data-val="${p.satChips||0}">${chips}</td>
         <td class="ctr" data-val="${p.satPlayed}">${p.satPlayed}</td>
         <td class="ctr" data-val="${p.monthlyWins}">${wins}</td>
         <td class="ctr" data-val="${p.monthlyPlayed}">${p.monthlyPlayed||0}</td>
