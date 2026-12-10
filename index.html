@@ -725,7 +725,7 @@ function loadHallOfFame() {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.events||d.events.length===0) { el.innerHTML = '<div class="no-data">No monthly finale results yet.</div>'; return; }
 
-    let html = `<div class="page-head"><h2>🏅 Hall of Fame — Monthly Finale Results</h2><div class="ph-sub">${d.events.length} finale${d.events.length!==1?'s':''} recorded</div></div>`;
+    let html = `<div class="page-head"><h2>🏅 Monthly Superstars High Roller Finale Results</h2><div class="ph-sub">${d.events.length} finale${d.events.length!==1?'s':''} recorded</div></div>`;
 
     let renderedYear = null;
     d.events.forEach(ev => {
