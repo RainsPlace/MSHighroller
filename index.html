@@ -84,6 +84,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Exo 2'
 .nav-item:hover{background:var(--accent);color:var(--text)}
 .nav-item.active{background:var(--gold);color:#1a0000;font-weight:700}
 
+.nav-link{
+  display:block;width:calc(100% - 16px);padding:7px 14px;margin:2px 8px;
+  border-radius:20px;font-family:'Exo 2',sans-serif;font-size:.84rem;font-weight:500;
+  color:var(--muted);text-decoration:none;transition:background .15s,color .15s
+}
+.nav-link:hover{background:var(--accent);color:var(--text)}
+
 .sidebar-foot{
   margin-top:auto;padding:12px 14px;border-top:1px solid var(--border);
   font-size:.7rem;color:var(--muted2);text-align:center
@@ -250,6 +257,14 @@ tr.champion td{background:var(--champ-bg)!important;color:var(--gold2);font-weig
     <div class="nav-section">Info</div>
     <button class="nav-item" data-page="schedule">📅 Schedule</button>
     <button class="nav-item" data-page="dashboard">📊 Dashboard</button>
+
+    <div class="nav-section">Leagues</div>
+    <a class="nav-link" href="https://rainsplace.github.io/EverythingInOnePlace/" target="_blank">🗺 All Leagues</a>
+    <a class="nav-link" href="https://rainsplace.github.io/NWWebApp/" target="_blank">❄️ Nordic Warriors</a>
+    <a class="nav-link" href="https://rainsplace.github.io/OBLB/" target="_blank">⭐ Orion's Belt</a>
+    <a class="nav-link" href="https://rainsplace.github.io/HighRoller/" target="_blank">💰 High Rollers</a>
+    <a class="nav-link" href="https://rainsplace.github.io/EBApp/" target="_blank">🌅 Early Birds</a>
+    <a class="nav-link" href="https://rainsplace.github.io/MGWebApp/" target="_blank">🌙 Midnight Grind</a>
 
     <div class="sidebar-foot">casino.org/replaypoker</div>
   </aside>
