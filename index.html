@@ -24,8 +24,8 @@
   --muted2:    #6040a0;
   --border:    #3d1a6e;
   --border2:   #250050;
-  --qual-bg:   #2a1a00;
-  --champ-bg:  #3a2800;
+  --qual-bg:   #1a0d35;
+  --champ-bg:  #231048;
   --row-even:  #160828;
   --row-odd:   #1a0a2e;
   --green:     #40cc80;
@@ -140,13 +140,20 @@ td{padding:7px 10px;border-bottom:1px solid var(--border2);vertical-align:middle
 tr:last-child td{border-bottom:none}
 tr.row-even td{background:var(--row-even)}
 tr.row-odd td{background:var(--row-odd)}
-tr.qualified td{background:var(--qual-bg)!important;color:#ffe080;font-weight:600}
+tr.qualified td{background:var(--qual-bg)!important;color:var(--gold);font-weight:600}
+tr.qualified td:first-child{border-left:3px solid var(--gold)}
 tr.champion td{background:var(--champ-bg)!important;color:var(--gold2);font-weight:800}
+tr.champion td:first-child{border-left:3px solid var(--gold2)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .ctr{text-align:center}
 
 /* ── BADGES ──────────────────────────────────────────────────── */
-.badge-ticket{background:#3a1a00;color:var(--gold2);padding:2px 8px;border-radius:12px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.badge-ticket{background:#3d1570;color:var(--gold2);padding:2px 8px;border-radius:12px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.badge-mon{background:#3d1570;color:var(--gold)}
+.sched-link{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.sched-link:hover{color:var(--gold);border-bottom-color:var(--gold)}
+.dash-cycle-btn{padding:4px 12px;border:1px solid var(--border);border-radius:14px;font-size:.78rem;color:var(--muted);cursor:pointer;background:var(--panel);font-family:'Exo 2',sans-serif;transition:background .15s,color .15s}
+.dash-cycle-btn:hover,.dash-cycle-btn.current{background:var(--gold);color:#1a0000;border-color:var(--gold);font-weight:700}
 .badge-sat{background:var(--accent);color:#c0a0ff;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
 .badge-mon{background:#3a1a00;color:var(--gold);padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
 .badge-fr{background:#1a2a00;color:#a0d040;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
@@ -422,8 +429,7 @@ function loadLeaderboard() {
       `${esc(c.label)}</a>`
     ).join('');
 
-    let html = `<img src="${SAT_IMG}" class="page-banner" alt="Monthly Superstars Highroller Satellite">`;
-    html += `<div class="page-head has-banner"><h2>🏆 Leaderboard</h2>`;
+    let html = `<div class="page-head"><h2>🏆 Leaderboard</h2>`;
     if (cur) html += `<div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(cur.label)}</strong>  →  Finale: ${esc(cur.finaleLabel)}</div>`;
     html += `</div>`;
     html += `<div class="cycle-nav">${pills}</div>`;
@@ -481,8 +487,7 @@ function loadHallOfFame() {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.events||d.events.length===0) { el.innerHTML = '<div class="no-data">No monthly finale results yet.</div>'; return; }
 
-    let html = `<img src="${MON_IMG}" class="page-banner" alt="Monthly Superstar Highroller">`;
-    html += `<div class="page-head has-banner"><h2>🏅 Hall of Fame — Monthly Finale Results</h2><div class="ph-sub">${d.events.length} finale${d.events.length!==1?'s':''} recorded</div></div>`;
+    let html = `<div class="page-head"><h2>🏅 Hall of Fame — Monthly Finale Results</h2><div class="ph-sub">${d.events.length} finale${d.events.length!==1?'s':''} recorded</div></div>`;
 
     let renderedYear = null;
     d.events.forEach(ev => {
@@ -514,8 +519,7 @@ function loadAllTimeStats() {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.players||d.players.length===0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
 
-    let html = `<img src="${SAT_IMG}" class="page-banner" alt="MSH Satellite">`;
-    html += `<div class="page-head has-banner"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
+    let html = `<div class="page-head"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
     html += `<div class="card"><div class="tbl-wrap"><table id="tbl-ats">`;
     html += `<thead><tr>
       <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
@@ -639,9 +643,13 @@ function loadSchedule() {
                        : noId   ? `<span class="st-noid">⏳ No ID</span>`
                        :          `<span class="st-pend">⏳ Upcoming</span>`;
       const name = s.name || (isMon ? 'Monthly Highroller Finale' : 'MSH Satellite');
+      const hasLink = !noId && !isCan && s.tid && s.tid !== 'TBD';
+      const nameHtml = hasLink
+        ? `<a class="sched-link" href="https://www.casino.org/replaypoker/tournaments/${esc(s.tid)}" target="_blank">${esc(name)}</a>`
+        : esc(name);
       html += `<div class="${rowCls}">
         <div class="sched-left">${typeBadge}<div class="sched-date">${esc(dateStr)}</div></div>
-        <div class="sched-name">${esc(name)}</div>
+        <div class="sched-name">${nameHtml}</div>
         <div class="sched-status">${statusHtml}</div>
       </div>`;
     });
@@ -651,40 +659,72 @@ function loadSchedule() {
 }
 
 // ── DASHBOARD ──────────────────────────────────────────────────
+let _dashLbData = null;
+
 function loadDashboard() {
   const el = document.getElementById('page-dashboard');
-  api('dashboard').then(d => {
+  Promise.all([api('dashboard'), api('leaderboard')]).then(([d, lb]) => {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
+    _dashLbData = lb;
 
-    let html = `<div class="page-head"><h2>📊 Dashboard</h2><div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(d.cycleLabel)}</strong>  →  Finale: ${esc(d.finaleLabel)}</div></div>`;
+    let html = `<div class="page-head"><h2>📊 Dashboard</h2><div class="ph-sub">All-time totals + per-cycle breakdown</div></div>`;
 
-    // Current cycle metrics
-    html += `<div class="card"><div class="card-head">⭐ Current Cycle — ${esc(d.cycleLabel)}</div>`;
+    // All-time stats card
+    html += `<div class="card"><div class="card-head">📊 All-Time Totals</div>`;
     html += `<div class="metric-grid">
-      <div class="metric-box"><div class="metric-val">${d.qualifiedPlayers.length}</div><div class="metric-lbl">Qualified This Cycle 🎫</div></div>
-      <div class="metric-box"><div class="metric-val">${d.allTimeFinales}</div><div class="metric-lbl">Monthly Finales Played</div></div>
       <div class="metric-box"><div class="metric-val">${d.allTimePlayers}</div><div class="metric-lbl">All-Time Players</div></div>
-      <div class="metric-box"><div class="metric-val">${d.allTimeTickets}</div><div class="metric-lbl">All-Time Tickets Awarded</div></div>
+      <div class="metric-box"><div class="metric-val">${d.allTimeFinales}</div><div class="metric-lbl">Monthly Finales</div></div>
+      <div class="metric-box"><div class="metric-val">${d.allTimeTickets}</div><div class="metric-lbl">Total Tickets Awarded</div></div>
+      <div class="metric-box"><div class="metric-val">${lb.cycles ? lb.cycles.length : '—'}</div><div class="metric-lbl">Cycles Tracked</div></div>
     </div></div>`;
 
-    // Qualified players this cycle
-    html += `<div class="card"><div class="card-head">🎫 Current Cycle Qualified Players</div>`;
-    if (d.qualifiedPlayers.length > 0) {
-      html += `<div class="tbl-wrap"><table id="tbl-dash-qual">`;
-      html += `<thead><tr><th class="ctr">Rank</th><th>Player</th><th class="ctr">Tickets</th><th class="num">Points</th><th class="ctr">Played</th></tr></thead><tbody>`;
-      d.qualifiedPlayers.forEach((p, i) => {
-        const cls = i===0 ? 'champion' : 'qualified';
-        html += `<tr class="${cls}"><td class="ctr">${medal(i+1)}</td><td>${esc(p.player)}</td><td class="ctr"><span class="badge-ticket">🎫 ${p.tickets}</span></td><td class="num">${fmtNum(p.points)}</td><td class="ctr">${p.played}</td></tr>`;
+    // Cycle selector + cycle content
+    if (lb.cycles && lb.cycles.length > 0) {
+      html += `<div class="card">`;
+      html += `<div class="card-head">📅 Cycle Breakdown — <span id="dash-cycle-lbl">${esc(d.cycleLabel)}</span></div>`;
+      html += `<div style="padding:10px 14px 8px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border2)">`;
+      lb.cycles.slice().reverse().forEach(c => {
+        html += `<button class="dash-cycle-btn${c.isCurrent?' current':''}" data-cycle="${c.cycle}">${esc(c.label)}</button>`;
       });
-      html += `</tbody></table></div>`;
-    } else {
-      html += `<div class="no-data">No ticket winners yet this cycle.</div>`;
+      html += `</div>`;
+      html += `<div id="dash-cycle-content">${renderDashCycle(lb.cycles.find(c => c.isCurrent)||lb.cycles[0])}</div>`;
+      html += `</div>`;
     }
-    html += `</div>`;
 
     html += `<div class="last-upd">Last updated: ${esc(d.lastUpdated)}</div>`;
     el.innerHTML = html;
+
+    el.querySelectorAll('.dash-cycle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.querySelectorAll('.dash-cycle-btn').forEach(b => b.classList.remove('current'));
+        btn.classList.add('current');
+        const cyc = (_dashLbData.cycles||[]).find(c => c.cycle === btn.dataset.cycle);
+        document.getElementById('dash-cycle-lbl').textContent = cyc ? cyc.label : btn.dataset.cycle;
+        document.getElementById('dash-cycle-content').innerHTML = renderDashCycle(cyc);
+      });
+    });
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+function renderDashCycle(cycle) {
+  if (!cycle) return '<div class="no-data">No data for this cycle.</div>';
+  const qual = cycle.entries.filter(e => e.tickets > 0);
+  let html = `<div class="metric-grid">
+    <div class="metric-box"><div class="metric-val">${cycle.entries.length}</div><div class="metric-lbl">Total Players</div></div>
+    <div class="metric-box"><div class="metric-val">${qual.length}</div><div class="metric-lbl">Qualified (Tickets) 🎫</div></div>
+  </div>`;
+  if (qual.length > 0) {
+    html += `<div class="tbl-wrap"><table>`;
+    html += `<thead><tr><th class="ctr">Rank</th><th>Player</th><th class="ctr">Tickets</th><th class="num">Points</th><th class="ctr">Played</th></tr></thead><tbody>`;
+    qual.forEach((p, i) => {
+      const cls = i===0 ? 'champion' : 'qualified';
+      html += `<tr class="${cls}"><td class="ctr">${medal(i+1)}</td><td>${esc(p.player)}</td><td class="ctr">${ticketHtml(p)}</td><td class="num">${fmtNum(p.points)}</td><td class="ctr">${p.played}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  } else {
+    html += `<div class="no-data" style="padding:14px">No ticket winners this cycle.</div>`;
+  }
+  return html;
 }
 
 // ── INIT ───────────────────────────────────────────────────────
