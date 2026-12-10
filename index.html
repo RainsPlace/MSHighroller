@@ -367,7 +367,10 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 
 <!-- Mobile header -->
 <div class="mobile-header">
-  <div class="mobile-title">⭐ Monthly Superstars Highroller</div>
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div class="mobile-title">⭐ Monthly Superstars Highroller</div>
+    <button onclick="clearCache()" style="padding:4px 10px;background:var(--accent);color:var(--muted);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:'Exo 2',sans-serif;font-size:.75rem;font-weight:600;flex-shrink:0">🔄 Refresh</button>
+  </div>
   <div class="mobile-nav-scroll" id="mobileNav"></div>
 </div>
 
@@ -397,7 +400,10 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div class="nav-section">Leagues</div>
     <button class="nav-item" data-page="leagues">🗺 My Private Leagues</button>
 
-    <div class="sidebar-foot">casino.org/replaypoker</div>
+    <div class="sidebar-foot">
+      casino.org/replaypoker
+      <button onclick="clearCache()" style="display:block;width:100%;margin-top:8px;padding:6px 0;background:var(--accent);color:var(--muted);border:1px solid var(--border);border-radius:16px;cursor:pointer;font-family:'Exo 2',sans-serif;font-size:.78rem;font-weight:600;transition:background .15s,color .15s" onmouseover="this.style.background='var(--gold)';this.style.color='#1a0000'" onmouseout="this.style.background='var(--accent)';this.style.color='var(--muted)'">🔄 Refresh Data</button>
+    </div>
   </aside>
 
   <!-- ── MAIN CONTENT ──────────────────────────────────── -->
@@ -460,11 +466,44 @@ function switchPage(page) {
   if (!loaded[page]) { loaded[page] = true; loadPage(page); }
 }
 
+// ── API CACHE ──────────────────────────────────────────────────
+const _mem = {};           // in-memory: stores resolved data or pending Promise
+const LS_NS  = 'msh1_';
+const LS_TTL = 8 * 60 * 1000; // 8 min localStorage TTL
+
+function _lsGet(k) {
+  try {
+    const r = localStorage.getItem(LS_NS + k);
+    if (!r) return null;
+    const { d, t } = JSON.parse(r);
+    return (Date.now() - t < LS_TTL) ? d : null;
+  } catch(e) { return null; }
+}
+function _lsSet(k, d) {
+  try { localStorage.setItem(LS_NS + k, JSON.stringify({ d, t: Date.now() })); } catch(e) {}
+}
+
 // ── API ────────────────────────────────────────────────────────
 function api(action, params) {
   let url = GAS_API + '?action=' + action;
   if (params) Object.entries(params).forEach(([k,v]) => url += '&' + k + '=' + encodeURIComponent(v));
-  return fetch(url).then(r => r.json());
+  const ck = action + (params ? JSON.stringify(params) : '');
+
+  // In-memory hit (resolved data or pending Promise — both work with Promise.resolve)
+  if (_mem[ck] !== undefined) return Promise.resolve(_mem[ck]);
+
+  // localStorage hit — instant display, no network needed this call
+  const ls = _lsGet(ck);
+  if (ls !== null) { _mem[ck] = ls; return Promise.resolve(ls); }
+
+  // Network fetch — store promise immediately to deduplicate concurrent callers
+  const p = fetch(url).then(r => r.json()).then(data => {
+    _mem[ck] = data;   // replace promise with resolved data
+    _lsSet(ck, data);
+    return data;
+  }).catch(err => { delete _mem[ck]; throw err; });
+  _mem[ck] = p;
+  return p;
 }
 
 // ── HELPERS ────────────────────────────────────────────────────
@@ -1431,7 +1470,25 @@ function buildMSHForumPost(game) {
   return lines.join('\n');
 }
 
+// ── CACHE REFRESH ──────────────────────────────────────────────
+function clearCache() {
+  // Wipe in-memory cache
+  Object.keys(_mem).forEach(k => delete _mem[k]);
+  // Wipe localStorage entries for this app
+  Object.keys(localStorage).filter(k => k.startsWith(LS_NS)).forEach(k => localStorage.removeItem(k));
+  // Reset loaded flags and re-render current page
+  Object.keys(loaded).forEach(k => delete loaded[k]);
+  loaded[activePage] = true;
+  document.getElementById('page-' + activePage).innerHTML = '<div class="loading">Refreshing…</div>';
+  loadPage(activePage);
+  // Re-prefetch everything in background
+  ['leaderboard','halloffame','alltimestats','ticketwinners','schedule','gamelist','latestresults'].forEach(a => api(a));
+}
+
 // ── INIT ───────────────────────────────────────────────────────
+// Prefetch all main endpoints in parallel so tabs open instantly
+['leaderboard','halloffame','alltimestats','ticketwinners','schedule','gamelist','latestresults'].forEach(a => api(a));
+
 loaded['latestresults'] = true;
 loadPage('latestresults');
 </script>
