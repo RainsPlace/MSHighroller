@@ -634,7 +634,7 @@ function showLbCycle(cycleKey) {
   }
   document.getElementById('lb-cycle-content').innerHTML = html;
   makeSortable(cycleKey === 'alltime' ? 'tbl-lb-alltime' : 'tbl-lb-active');
-  document.querySelectorAll('.cycle-pill').forEach(p => {
+  document.querySelectorAll('.cycle-pill[data-cycle]').forEach(p => {
     p.classList.toggle('current', p.dataset.cycle === cycleKey);
   });
 }
@@ -725,15 +725,22 @@ function loadHallOfFame() {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.events||d.events.length===0) { el.innerHTML = '<div class="no-data">No monthly finale results yet.</div>'; return; }
 
+    // Cycle filter pills (oldest left → newest right), plus All
+    const pills = d.events.slice().reverse().map(ev =>
+      `<button class="cycle-pill" data-hof-cycle="${ev.cycle}" onclick="showHofCycle('${ev.cycle}')">${esc(ev.label)}</button>`
+    ).join('') + `<button class="cycle-pill current" data-hof-cycle="all" onclick="showHofCycle('all')">🏅 All</button>`;
+
     let html = `<div class="page-head"><h2>🏅 Monthly Superstars High Roller Finale Results</h2><div class="ph-sub">${d.events.length} finale${d.events.length!==1?'s':''} recorded</div></div>`;
+    html += `<div class="cycle-nav">${pills}</div>`;
+    html += `<div id="hof-cards">`;
 
     let renderedYear = null;
     d.events.forEach(ev => {
       const y = String(ev.year);
-      if (y !== renderedYear) { renderedYear = y; html += `<div class="cycle-year">━━━ ${y} ━━━</div>`; }
+      if (y !== renderedYear) { renderedYear = y; html += `<div class="cycle-year hof-year" data-hof-year="${y}">━━━ ${y} ━━━</div>`; }
       const champ = ev.entries.find(e => e.position===1);
       const champName = champ ? esc(champ.player) : '—';
-      html += `<div class="card">`;
+      html += `<div class="card" data-hof-cycle="${ev.cycle}" data-hof-year="${ev.year}">`;
       html += `<div class="card-head">📅 ${esc(ev.label)} Cycle — Finale: ${esc(ev.finaleLabel)} &nbsp;<span style="font-size:.8rem;font-weight:400;color:var(--muted)">${ev.numPlayers} players</span>`;
       html += `<span style="margin-left:auto;font-size:.85rem">🏆 ${champName}</span></div>`;
       html += `<div class="tbl-wrap"><table>`;
@@ -746,8 +753,27 @@ function loadHallOfFame() {
       html += `</tbody></table></div></div>`;
     });
 
+    html += `</div>`;
     el.innerHTML = html;
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+function showHofCycle(cycle) {
+  // Filter cards
+  document.querySelectorAll('#hof-cards .card[data-hof-cycle]').forEach(c => {
+    c.style.display = (cycle === 'all' || c.dataset.hofCycle === cycle) ? '' : 'none';
+  });
+  // Show/hide year separators — only show if at least one card for that year is visible
+  document.querySelectorAll('.hof-year').forEach(yr => {
+    const y = yr.dataset.hofYear;
+    const hasVisible = [...document.querySelectorAll(`#hof-cards .card[data-hof-year="${y}"]`)]
+      .some(c => c.style.display !== 'none');
+    yr.style.display = hasVisible ? '' : 'none';
+  });
+  // Update active pill
+  document.querySelectorAll('.cycle-pill[data-hof-cycle]').forEach(p => {
+    p.classList.toggle('current', p.dataset.hofCycle === cycle);
+  });
 }
 
 // ── SAT STATS ──────────────────────────────────────────────────
