@@ -32,7 +32,7 @@
   --red:       #cc4040;
 }
 
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;font-size:14px}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;font-size:15px}
 
 /* ── MOBILE HEADER (hidden on desktop) ──────────────────────── */
 .mobile-header{
@@ -77,7 +77,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Exo 2'
              letter-spacing:.08em;text-transform:uppercase}
 .nav-item{
   display:block;width:100%;padding:9px 14px;border:none;background:transparent;
-  color:var(--muted);font-family:'Exo 2',sans-serif;font-size:.87rem;font-weight:500;
+  color:var(--muted);font-family:'Exo 2',sans-serif;font-size:.93rem;font-weight:500;
   text-align:left;cursor:pointer;border-radius:20px;margin:2px 8px;width:calc(100% - 16px);
   transition:background .15s,color .15s
 }
@@ -127,7 +127,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Exo 2'
 
 /* ── TABLES ──────────────────────────────────────────────────── */
 .tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.86rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
 th{
   background:var(--panel2);color:var(--gold);padding:8px 10px;text-align:left;
   font-size:.78rem;font-weight:700;border-bottom:2px solid var(--border);
@@ -186,15 +186,18 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 
 /* ── SCHEDULE ─────────────────────────────────────────────────── */
 .sched-cycle-head{
-  padding:6px 14px;background:#200040;color:#b080f0;font-weight:700;font-size:.82rem;
-  border-bottom:1px solid var(--border2)
+  padding:5px 4px 2px;color:#b080f0;font-weight:700;font-size:.82rem;
+  margin:14px 0 4px
 }
 .sched-row{
   display:grid;grid-template-columns:88px 1fr 70px;gap:8px;
-  padding:8px 12px;border-bottom:1px solid var(--border2);align-items:center
+  padding:10px 14px;align-items:center;
+  border:1px solid var(--gold);border-radius:20px;margin:5px 0;
+  background:var(--panel2)
 }
-.sched-row.monthly{background:#1f0a00;border-left:3px solid var(--gold)}
-.sched-row.past{opacity:.55}
+.sched-row.monthly{background:#1f0a00;border-color:var(--gold2);border-width:2px}
+.sched-row.past{opacity:.4;border-color:var(--border2)}
+.sched-row.sched-next-up{background:#1e0d35;border-color:var(--gold2);border-width:2px}
 .sched-left{display:flex;flex-direction:column;gap:3px}
 .sched-type-badge{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:10px;width:fit-content}
 .sched-type-badge.satellite{background:var(--accent);color:#c0a0ff}
@@ -766,8 +769,9 @@ function loadSchedule() {
     if (!d.schedule||d.schedule.length===0) { el.innerHTML = '<div class="no-data">No schedule yet.</div>'; return; }
 
     let html = `<div class="page-head"><h2>📅 Tournament Schedule</h2></div>`;
-    html += `<div class="card">`;
+    html += `<div>`;
     let lastCycle = null;
+    let nextFound = false;
     d.schedule.forEach(s => {
       if (s.cycle !== lastCycle) {
         lastCycle = s.cycle;
@@ -779,13 +783,16 @@ function loadSchedule() {
       const isCan  = String(s.notes||'').toUpperCase().indexOf('CANCELED')!==-1;
       const isDone = s.elapsed;
       const noId   = !s.tid || s.tid==='TBD';
-      const rowCls = `sched-row${isMon?' monthly':''}${isDone?' past':''}`;
+      const isNext = !isDone && !isCan && !nextFound;
+      if (isNext) nextFound = true;
+      const rowCls = `sched-row${isMon?' monthly':''}${isDone?' past':''}${isNext?' sched-next-up':''}`;
       const typeBadge = isMon ? `<span class="sched-type-badge monthly">🏆 Monthly</span>`
                       : isFr  ? `<span class="sched-type-badge freeroll">🎁 Freeroll</span>`
                       :         `<span class="sched-type-badge satellite">🛰 Satellite</span>`;
       const dateStr = s.date ? (s.date.replace('T',' ').slice(0,16)+' ET') : '—';
       const statusHtml = isCan  ? `<span class="st-can">CANCELED</span>`
                        : isDone ? `<span class="st-done">✅ Done</span>`
+                       : isNext ? `<span style="color:var(--gold2);font-weight:700;font-size:.78rem">▶ Next Up</span>`
                        : noId   ? `<span class="st-noid">⏳ No ID</span>`
                        :          `<span class="st-pend">⏳ Upcoming</span>`;
       const name = s.name || (isMon ? 'Monthly Highroller Finale' : 'MSH Satellite');
@@ -801,6 +808,8 @@ function loadSchedule() {
     });
     html += `</div>`;
     el.innerHTML = html;
+    const nextEl = el.querySelector('.sched-next-up');
+    if (nextEl) setTimeout(() => nextEl.scrollIntoView({behavior:'smooth', block:'center'}), 150);
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
 }
 
