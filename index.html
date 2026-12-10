@@ -835,7 +835,9 @@ function loadTicketWinners() {
         const usedHtml = used
           ? `<span class="badge-yes">✅ Yes</span>`
           : `<span class="badge-no">❌ No</span>`;
-        const pos = used && w.finalePosition ? medal(w.finalePosition)+' #'+w.finalePosition : '—';
+        const isCross  = used && w.finaleCycle && w.finaleCycle !== cycle.cycle;
+        const crossNote = isCross ? ` <span style="font-size:.72rem;color:var(--muted)">(${esc((parseCycle(w.finaleCycle)||{}).finaleLabel || w.finaleCycle)} Finale)</span>` : '';
+        const pos = used && w.finalePosition ? medal(w.finalePosition)+' #'+w.finalePosition + crossNote : '—';
         const bg  = used ? 'qualified' : (i%2===0?'row-odd':'row-even');
         html += `<tr class="${bg}">
           <td class="ctr">${i+1}</td>
