@@ -215,6 +215,20 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 .metric-val{font-size:2rem;font-weight:800;color:var(--gold2);line-height:1.1;font-family:'Exo 2',sans-serif}
 .metric-lbl{font-size:.75rem;color:var(--muted);margin-top:5px}
 
+/* ── HERO BANNER ─────────────────────────────────────────────── */
+.hero-banner{
+  text-align:center;padding:22px 16px 14px;
+  background:linear-gradient(180deg,#1e0040 0%,#120630 60%,var(--bg) 100%);
+  border-radius:10px;margin-bottom:14px;border:1px solid var(--border)
+}
+.hero-title{
+  font-family:'Cinzel',serif;font-size:1.9rem;font-weight:700;color:var(--gold2);
+  letter-spacing:.06em;line-height:1.2;margin-bottom:14px;
+  text-shadow:0 0 24px rgba(255,215,0,.35),0 2px 8px rgba(0,0,0,.8)
+}
+.hero-imgs{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap}
+.hero-img{max-height:160px;width:auto;max-width:46%;border-radius:8px;object-fit:contain}
+
 /* ── MISC ─────────────────────────────────────────────────────── */
 .loading{text-align:center;padding:50px 20px;color:var(--muted);font-style:italic}
 .error{background:#3a0020;border:1px solid #cc0040;border-radius:8px;padding:12px 16px;color:#ff8080;margin:12px 0}
@@ -429,7 +443,13 @@ function loadLeaderboard() {
       `${esc(c.label)}</a>`
     ).join('');
 
-    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${SAT_IMG}" style="max-height:90px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+    let html = `<div class="hero-banner">
+      <div class="hero-title">Superstar Highroller Series</div>
+      <div class="hero-imgs">
+        <img src="${SAT_IMG}" class="hero-img" alt="Weekly Satellite">
+        <img src="${MON_IMG}" class="hero-img" alt="Monthly Finale">
+      </div>
+    </div>`;
     html += `<div class="page-head"><h2>🏆 Leaderboard</h2>`;
     if (cur) html += `<div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(cur.label)}</strong>  →  Finale: ${esc(cur.finaleLabel)}</div>`;
     html += `</div>`;
