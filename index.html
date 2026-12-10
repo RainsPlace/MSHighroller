@@ -586,12 +586,64 @@ function renderLbCycle(cycle) {
 
 function showLbCycle(cycleKey) {
   if (!_lbData) return;
-  const cycle = _lbData.cycles.find(c => c.cycle === cycleKey);
-  document.getElementById('lb-cycle-content').innerHTML = renderLbCycle(cycle);
-  makeSortable('tbl-lb-active');
+  let html;
+  if (cycleKey === 'alltime') {
+    html = renderLbAllTime(_lbData.cycles);
+  } else {
+    const cycle = _lbData.cycles.find(c => c.cycle === cycleKey);
+    html = renderLbCycle(cycle);
+  }
+  document.getElementById('lb-cycle-content').innerHTML = html;
+  makeSortable(cycleKey === 'alltime' ? 'tbl-lb-alltime' : 'tbl-lb-active');
   document.querySelectorAll('.cycle-pill').forEach(p => {
     p.classList.toggle('current', p.dataset.cycle === cycleKey);
   });
+}
+
+function renderLbAllTime(cycles) {
+  if (!cycles || cycles.length === 0) return '<div class="no-data">No data.</div>';
+  const agg = {};
+  cycles.forEach(cycle => {
+    cycle.entries.forEach(e => {
+      if (!agg[e.player]) agg[e.player] = { points: 0, satTickets: 0, frTickets: 0, tickets: 0, played: 0 };
+      agg[e.player].points     += e.points     || 0;
+      agg[e.player].satTickets += e.satTickets || 0;
+      agg[e.player].frTickets  += e.frTickets  || 0;
+      agg[e.player].tickets    += e.tickets    || 0;
+      agg[e.player].played     += e.played     || 0;
+    });
+  });
+  const entries = Object.entries(agg)
+    .map(([player, d]) => ({ player, ...d }))
+    .sort((a, b) => b.tickets - a.tickets || b.points - a.points);
+  let html = `<div class="cycle-title current" style="margin-bottom:8px">⭐ All Time — Every Cycle Combined (${entries.length} players)</div>`;
+  html += `<div class="card"><div class="tbl-wrap"><table id="tbl-lb-alltime">`;
+  html += `<thead><tr>
+    <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
+    <th class="sortable" data-col="1">Player</th>
+    <th class="sortable num" data-col="2" data-type="num">Points</th>
+    <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
+    <th class="sortable ctr" data-col="4" data-type="num">Played</th>
+  </tr></thead><tbody>`;
+  entries.forEach((e, i) => {
+    const r   = i + 1;
+    const cls = r===1 ? 'champion' : e.tickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
+    const med = r<=3 ? medal(r)+' ' : '';
+    const ptsDisplay = (e.points === 0 && (e.frTickets||0) > 0)
+      ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
+      : fmtNum(e.points);
+    html += `<tr class="${cls}">
+      <td class="ctr" data-val="${r}">${med}${r}</td>
+      <td>${esc(e.player)}</td>
+      <td class="num" data-val="${e.points}">${ptsDisplay}</td>
+      <td class="ctr" data-val="${e.tickets}">${ticketHtml(e)}</td>
+      <td class="ctr" data-val="${e.played}">${e.played}</td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div class="legend">🎫 = Satellite ticket &nbsp;|&nbsp; 🎁 = Freeroll ticket &nbsp;|&nbsp; Gold rows = players who have earned at least one ticket</div>`;
+  html += `</div>`;
+  return html;
 }
 
 function loadLeaderboard() {
@@ -604,10 +656,10 @@ function loadLeaderboard() {
     const cur = d.cycles.find(c => c.isCurrent) || d.cycles[0];
     document.getElementById('cycleSub').textContent = cur.label + '  →  Finale: ' + cur.finaleLabel;
 
-    // Pills in chronological order (oldest left → newest right)
+    // Pills in chronological order (oldest left → newest right), plus All Time at end
     const pills = d.cycles.slice().reverse().map(c =>
       `<button class="cycle-pill${c.isCurrent?' current':''}" data-cycle="${c.cycle}" onclick="showLbCycle('${c.cycle}')">${esc(c.label)}</button>`
-    ).join('');
+    ).join('') + `<button class="cycle-pill" data-cycle="alltime" onclick="showLbCycle('alltime')">⭐ All Time</button>`;
 
     let html = `<div class="hero-banner">
       <div class="hero-title">Superstar Highroller Series</div>
