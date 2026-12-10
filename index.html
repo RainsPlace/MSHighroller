@@ -684,10 +684,13 @@ function loadAllTimeStats() {
       const cls = r===1 ? 'champion' : p.satTickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
       const med = r<=3 ? medal(r)+' ' : '';
       const wins = p.monthlyWins > 0 ? `<span class="badge-ticket">🏆 ${p.monthlyWins}</span>` : '—';
+      const ptsDisplay = (p.satPoints === 0 && p.satPlayed === 0 && p.satTickets > 0)
+        ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
+        : fmtNum(p.satPoints);
       html += `<tr class="${cls}">
         <td class="ctr" data-val="${r}">${med}${r}</td>
         <td>${esc(p.player)}</td>
-        <td class="num" data-val="${p.satPoints}">${fmtNum(p.satPoints)}</td>
+        <td class="num" data-val="${p.satPoints}">${ptsDisplay}</td>
         <td class="ctr" data-val="${p.satTickets}">${p.satTickets>0?`<span class="badge-ticket">🎫 ${p.satTickets}</span>`:'—'}</td>
         <td class="ctr" data-val="${p.satPlayed}">${p.satPlayed}</td>
         <td class="ctr" data-val="${p.monthlyWins}">${wins}</td>
