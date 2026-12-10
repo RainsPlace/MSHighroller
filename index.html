@@ -155,6 +155,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 .badge-sat{background:var(--accent);color:#c0a0ff;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
 .badge-mon{background:#3a1a00;color:var(--gold);padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
 .badge-fr{background:#1a2a00;color:#a0d040;padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700}
+.badge-founding{background:#2a1a00;color:var(--gold2);padding:2px 8px;border-radius:10px;font-size:.75rem;font-weight:700;border:1px solid var(--gold)}
 .badge-yes{color:var(--green);font-weight:700}
 .badge-no{color:var(--red);font-weight:700}
 
@@ -562,10 +563,13 @@ function renderLbCycle(cycle) {
     const r   = i + 1;
     const cls = r===1 ? 'champion' : e.tickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
     const med = r<=3 ? medal(r)+' ' : '';
+    const ptsDisplay = (e.points === 0 && (e.frTickets||0) > 0)
+      ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
+      : fmtNum(e.points);
     html += `<tr class="${cls}">
       <td class="ctr" data-val="${r}">${med}${r}</td>
       <td>${esc(e.player)}</td>
-      <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
+      <td class="num" data-val="${e.points}">${ptsDisplay}</td>
       <td class="ctr" data-val="${e.tickets}">${ticketHtml(e)}</td>
       <td class="ctr" data-val="${e.played}">${e.played}</td>
     </tr>`;
@@ -727,6 +731,8 @@ function loadTicketWinners() {
         const used     = w.usedTicket;
         const srcBadge = w.source==='freeroll'
           ? `<span class="badge-fr">🎁 Freeroll</span>`
+          : w.source==='founding'
+          ? `<span class="badge-founding">🎀 Founding</span>`
           : `<span class="badge-sat">🛰 Satellite</span>`;
         const usedHtml = used
           ? `<span class="badge-yes">✅ Yes</span>`
