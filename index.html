@@ -291,6 +291,32 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
   color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.05em
 }
 
+/* ── FORUM POST PAGE ──────────────────────────────────────────── */
+.fp-select-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.fp-label{font-size:.82rem;color:var(--muted);white-space:nowrap}
+.fp-select{
+  flex:1;min-width:200px;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;padding:8px 12px;
+  font-family:'Exo 2',sans-serif;font-size:.86rem;cursor:pointer
+}
+.fp-select:focus{outline:none;border-color:var(--gold)}
+.fp-actions{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fp-copy-btn{
+  padding:9px 20px;background:var(--accent2);color:var(--gold);
+  border:1px solid var(--gold);border-radius:8px;cursor:pointer;
+  font-family:'Exo 2',sans-serif;font-size:.88rem;font-weight:700;
+  transition:background .15s,color .15s
+}
+.fp-copy-btn:hover{background:var(--gold);color:#1a0000}
+.fp-copy-btn.copied{background:var(--green);color:#001a00;border-color:var(--green)}
+.fp-textarea{
+  width:100%;height:440px;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;padding:14px;
+  font-family:'Courier New',monospace;font-size:.8rem;line-height:1.6;
+  resize:vertical
+}
+.fp-textarea:focus{outline:none;border-color:var(--gold)}
+
 /* ── LEAGUES INFO PAGE ─────────────────────────────────────────── */
 .li-wrap{max-width:860px;margin:0 auto}
 .li-intro{color:var(--muted);font-size:.88rem;margin-bottom:18px;line-height:1.6}
@@ -370,6 +396,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div class="nav-section">Info</div>
     <button class="nav-item" data-page="schedule">📅 Schedule</button>
     <button class="nav-item" data-page="dashboard">📊 Dashboard</button>
+    <button class="nav-item" data-page="forumpost">📝 Forum Post</button>
 
     <div class="nav-section">Leagues</div>
     <button class="nav-item" data-page="leagues">🗺 My Private Leagues</button>
@@ -388,6 +415,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div id="page-schedule"    class="page"><div class="loading">Loading schedule…</div></div>
     <div id="page-dashboard"   class="page"><div class="loading">Loading dashboard…</div></div>
     <div id="page-leagues"     class="page"></div>
+    <div id="page-forumpost"  class="page"><div class="loading">Loading…</div></div>
 
   </main>
 </div>
@@ -397,7 +425,7 @@ const GAS_API = 'https://script.google.com/macros/s/AKfycbywolzuh9E97lLsPB3Xv9t9
 const SAT_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/SATELLITEHR25M.jpg';
 const MON_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/Monthly%20Superstar%20Highroller.png';
 
-const PAGES = ['latestresults','leaderboard','halloffame','alltimestats','ticketwinners','schedule','dashboard','leagues'];
+const PAGES = ['latestresults','leaderboard','halloffame','alltimestats','ticketwinners','schedule','dashboard','forumpost','leagues'];
 const PAGE_LABELS = {
   latestresults:'🎯 Latest Results',
   leaderboard:  '🏆 Leaderboard',
@@ -406,6 +434,7 @@ const PAGE_LABELS = {
   ticketwinners:'🎫 Ticket Winners',
   schedule:     '📅 Schedule',
   dashboard:    '📊 Dashboard',
+  forumpost:    '📝 Forum Post',
   leagues:      '🗺 My Private Leagues'
 };
 const loaded = {};
@@ -438,8 +467,10 @@ function switchPage(page) {
 }
 
 // ── API ────────────────────────────────────────────────────────
-function api(action) {
-  return fetch(GAS_API + '?action=' + action).then(r => r.json());
+function api(action, params) {
+  let url = GAS_API + '?action=' + action;
+  if (params) Object.entries(params).forEach(([k,v]) => url += '&' + k + '=' + encodeURIComponent(v));
+  return fetch(url).then(r => r.json());
 }
 
 // ── HELPERS ────────────────────────────────────────────────────
@@ -515,6 +546,7 @@ function loadPage(page) {
   else if (page==='ticketwinners') loadTicketWinners();
   else if (page==='schedule')      loadSchedule();
   else if (page==='dashboard')     loadDashboard();
+  else if (page==='forumpost')     loadForumPost();
   else if (page==='leagues')       loadLeagues();
 }
 
@@ -1165,7 +1197,9 @@ function loadLatestResults() {
     const typeLabel = isMon ? '🏆 Monthly Finale' : isFr ? '🎁 Freeroll' : '🛰 Satellite';
     const typeCls   = isMon ? 'monthly' : isFr ? 'freeroll' : 'satellite';
 
-    let html = `<div class="page-head">
+    const gameImg = isMon ? MON_IMG : SAT_IMG;
+    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${gameImg}" style="max-height:110px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+    html += `<div class="page-head">
       <h2>🎯 Latest Game Results</h2>
       <div class="ph-sub"><span class="sched-type-badge ${typeCls}">${typeLabel}</span> &nbsp; ${esc(g.name)} &nbsp;·&nbsp; ${esc(g.date)}</div>
     </div>`;
@@ -1258,6 +1292,153 @@ function loadLatestResults() {
       if (sub && sub.textContent === 'Loading...') sub.textContent = g.cycleLabel + '  →  Finale: ' + g.finaleLabel;
     }
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+// ── FORUM POST ─────────────────────────────────────────────────
+let _gameListData = null;
+
+function loadForumPost() {
+  const el = document.getElementById('page-forumpost');
+  el.innerHTML = '<div class="loading">Loading game list…</div>';
+  api('gamelist').then(d => {
+    if (d.error || !d.games || d.games.length === 0) {
+      el.innerHTML = '<div class="no-data">No games recorded yet.</div>';
+      return;
+    }
+    _gameListData = d.games;
+
+    let html = `<div class="page-head"><h2>📝 Forum Post Generator</h2><div class="ph-sub">Generate a Discourse-ready post for any recorded game — most recent first.</div></div>`;
+    html += `<div class="card"><div class="card-head">📋 Select Game</div><div style="padding:14px">`;
+    html += `<div class="fp-select-row"><label class="fp-label" for="fp-game-select">Game:</label>`;
+    html += `<select class="fp-select" id="fp-game-select">`;
+    d.games.forEach(g => {
+      const icon = g.type === 'monthly' ? '🏆' : g.type === 'freeroll' ? '🎁' : '🛰';
+      html += `<option value="${esc(g.tid)}">${icon} ${esc(g.date)} — ${esc(g.name)}</option>`;
+    });
+    html += `</select></div></div></div>`;
+
+    html += `<div class="card"><div class="card-head">📄 Forum Post</div><div style="padding:14px">`;
+    html += `<div class="fp-actions"><button class="fp-copy-btn" id="fp-copy-btn" onclick="copyForumPost()">📋 Copy to Clipboard</button></div>`;
+    html += `<textarea class="fp-textarea" id="fp-textarea" readonly>Loading game data…</textarea>`;
+    html += `</div></div>`;
+
+    el.innerHTML = html;
+    document.getElementById('fp-game-select').addEventListener('change', function() {
+      loadForumPostForTid(this.value);
+    });
+    loadForumPostForTid(d.games[0].tid);
+  }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+function loadForumPostForTid(tid) {
+  const textarea = document.getElementById('fp-textarea');
+  if (!textarea) return;
+  textarea.value = 'Loading game data…';
+  api('latestresults', { tid: tid }).then(d => {
+    textarea.value = d.game ? buildMSHForumPost(d.game) : 'No data found for this game.';
+  }).catch(e => { textarea.value = 'Error: ' + e.message; });
+}
+
+function copyForumPost() {
+  const textarea = document.getElementById('fp-textarea');
+  const btn      = document.getElementById('fp-copy-btn');
+  if (!textarea) return;
+  navigator.clipboard.writeText(textarea.value).then(() => {
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy to Clipboard'; btn.classList.remove('copied'); }, 2000);
+  }).catch(() => { textarea.select(); document.execCommand('copy'); });
+}
+
+function buildMSHForumPost(game) {
+  const lobbyUrl = 'https://www.casino.org/replaypoker/tournaments/' + game.tid;
+  const isMon    = game.type === 'monthly';
+  const isFr     = game.type === 'freeroll';
+  const imgUrl   = isMon ? MON_IMG : SAT_IMG;
+  const tickets  = game.entries.filter(e => e.isTicket);
+  const chips    = game.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
+  const lines    = [];
+
+  if (isMon) {
+    lines.push('# 🏆 Monthly Superstars Highroller — Finale: ' + game.finaleLabel);
+    lines.push('');
+    lines.push('📅 ' + game.date + '  |  👥 ' + game.numPlayers + ' players entered');
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+    lines.push('![](' + imgUrl + ')');
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+    const champ = game.entries[0];
+    if (champ) {
+      lines.push('## 🏆 Champion');
+      lines.push('');
+      lines.push('🥇 **' + champ.player + '** wins the Monthly Highroller Finale!');
+      if (champ.prize && champ.prize !== '0') lines.push('**Prize:** ' + champ.prize);
+      lines.push('');
+      lines.push('---');
+      lines.push('');
+    }
+    lines.push('## 🏅 Final Results');
+    lines.push('');
+    lines.push('| Place | Player | Prize | Points |');
+    lines.push('|:---:|:---|:---:|---:|');
+    game.entries.forEach(e => {
+      const posLabel = e.position===1?'🥇 1st':e.position===2?'🥈 2nd':e.position===3?'🥉 3rd':'#'+e.position;
+      const prz      = e.isTicket ? '🎫 Ticket' : (e.prize && e.prize !== '0' ? e.prize : '—');
+      lines.push('| ' + posLabel + ' | ' + e.player + ' | ' + prz + ' | ' + e.points + ' |');
+    });
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+    lines.push('Congratulations to all finalists! 🎉 See you at the next satellite cycle!');
+    lines.push('');
+    lines.push('[🎰 View Game Lobby](' + lobbyUrl + ')');
+
+  } else {
+    const typeLabel = isFr ? 'Freeroll' : 'Satellite';
+    const typeIcon  = isFr ? '🎁' : '🛰';
+    lines.push('# ' + typeIcon + ' Monthly Superstars Highroller ' + typeLabel + ' — ' + game.cycleLabel + ' Cycle');
+    lines.push('');
+    lines.push('📅 ' + game.date + '  |  👥 ' + game.numPlayers + ' players entered  |  Finale: ' + game.finaleLabel);
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+    lines.push('![](' + imgUrl + ')');
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+    if (tickets.length > 0) {
+      lines.push('## 🥇 Ticket Winners — Equal 1st Place');
+      lines.push('');
+      lines.push('All ticket holders earn an equal 1st place finish and a 25,000,000 chip satellite ticket to the Monthly Finale!');
+      lines.push('');
+      lines.push('| Player | Prize |');
+      lines.push('|:---|:---:|');
+      tickets.forEach(t => lines.push('| **' + t.player + '** | 🎫 25M Ticket |'));
+      lines.push('');
+    }
+    if (chips.length > 0) {
+      lines.push('## 💰 Chip Prizes');
+      lines.push('');
+      lines.push('| Place | Player | Prize |');
+      lines.push('|:---:|:---|---:|');
+      chips.forEach(c => lines.push('| #' + c.position + ' | ' + c.player + ' | 💰 ' + c.prize + ' |'));
+      lines.push('');
+    }
+    lines.push('---');
+    lines.push('');
+    if (tickets.length > 0) {
+      lines.push('🏆 Good luck to all ' + tickets.length + ' ticket holder' + (tickets.length>1?'s':'') + ' at the ' + game.finaleLabel + ' Monthly Finale!');
+    } else {
+      lines.push('See you at the ' + game.finaleLabel + ' Monthly Finale!');
+    }
+    lines.push('');
+    lines.push('[🎰 View Game Lobby](' + lobbyUrl + ')');
+  }
+
+  return lines.join('\n');
 }
 
 // ── INIT ───────────────────────────────────────────────────────
