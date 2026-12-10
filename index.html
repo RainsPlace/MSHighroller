@@ -426,21 +426,66 @@ function loadPage(page) {
 }
 
 // ── LEADERBOARD ────────────────────────────────────────────────
+let _lbData = null;
+
+function renderLbCycle(cycle) {
+  if (!cycle) return '<div class="no-data">No data for this cycle.</div>';
+  const isCur = cycle.isCurrent;
+  const qualCount = cycle.entries.filter(e => e.tickets > 0).length;
+  const hLabel = (isCur ? '⭐ CURRENT CYCLE — ' : '') + esc(cycle.label) + ' Satellites  →  Finale: ' + esc(cycle.finaleLabel);
+  let html = `<div class="cycle-title${isCur?' current':''}" style="margin-bottom:8px">${hLabel}</div>`;
+  if (qualCount > 0 && isCur) {
+    html += `<div class="qual-banner">🎫 ${qualCount} player${qualCount>1?'s have':' has'} earned a ticket this cycle</div>`;
+  }
+  html += `<div class="card"><div class="tbl-wrap"><table id="tbl-lb-active">`;
+  html += `<thead><tr>
+    <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
+    <th class="sortable" data-col="1">Player</th>
+    <th class="sortable num" data-col="2" data-type="num">Points</th>
+    <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
+    <th class="sortable ctr" data-col="4" data-type="num">Played</th>
+  </tr></thead><tbody>`;
+  cycle.entries.forEach((e, i) => {
+    const r   = i + 1;
+    const cls = r===1 ? 'champion' : e.tickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
+    const med = r<=3 ? medal(r)+' ' : '';
+    html += `<tr class="${cls}">
+      <td class="ctr" data-val="${r}">${med}${r}</td>
+      <td>${esc(e.player)}</td>
+      <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
+      <td class="ctr" data-val="${e.tickets}">${ticketHtml(e)}</td>
+      <td class="ctr" data-val="${e.played}">${e.played}</td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div class="legend">🎫 = Satellite ticket &nbsp;|&nbsp; 🎁 = Freeroll ticket &nbsp;|&nbsp; Gold rows = qualified for the Monthly Finale</div>`;
+  html += `</div>`;
+  return html;
+}
+
+function showLbCycle(cycleKey) {
+  if (!_lbData) return;
+  const cycle = _lbData.cycles.find(c => c.cycle === cycleKey);
+  document.getElementById('lb-cycle-content').innerHTML = renderLbCycle(cycle);
+  makeSortable('tbl-lb-active');
+  document.querySelectorAll('.cycle-pill').forEach(p => {
+    p.classList.toggle('current', p.dataset.cycle === cycleKey);
+  });
+}
+
 function loadLeaderboard() {
   const el = document.getElementById('page-leaderboard');
   api('leaderboard').then(d => {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.cycles||d.cycles.length===0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
+    _lbData = d;
 
-    const cur = d.cycles.find(c => c.isCurrent);
-    if (cur) {
-      document.getElementById('cycleSub').textContent = cur.label + '  →  Finale: ' + cur.finaleLabel;
-    }
+    const cur = d.cycles.find(c => c.isCurrent) || d.cycles[0];
+    document.getElementById('cycleSub').textContent = cur.label + '  →  Finale: ' + cur.finaleLabel;
 
-    // Build cycle nav pills
+    // Pills in chronological order (oldest left → newest right)
     const pills = d.cycles.slice().reverse().map(c =>
-      `<a href="#cyc-${c.cycle}" class="cycle-pill${c.isCurrent?' current':''}">` +
-      `${esc(c.label)}</a>`
+      `<button class="cycle-pill${c.isCurrent?' current':''}" data-cycle="${c.cycle}" onclick="showLbCycle('${c.cycle}')">${esc(c.label)}</button>`
     ).join('');
 
     let html = `<div class="hero-banner">
@@ -451,53 +496,13 @@ function loadLeaderboard() {
       </div>
     </div>`;
     html += `<div class="page-head"><h2>🏆 Leaderboard</h2>`;
-    if (cur) html += `<div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(cur.label)}</strong>  →  Finale: ${esc(cur.finaleLabel)}</div>`;
+    html += `<div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(cur.label)}</strong>  →  Finale: ${esc(cur.finaleLabel)}</div>`;
     html += `</div>`;
     html += `<div class="cycle-nav">${pills}</div>`;
-
-    let renderedYear = null;
-    d.cycles.forEach(cycle => {
-      const y = String(cycle.year);
-      if (y !== renderedYear) {
-        renderedYear = y;
-        html += `<div class="cycle-year">━━━ ${y} ━━━</div>`;
-      }
-      const isCur = cycle.isCurrent;
-      const hLabel = (isCur ? '⭐ CURRENT — ' : '') + esc(cycle.label) + ' Satellites  →  Finale: ' + esc(cycle.finaleLabel);
-      html += `<div class="cycle-block" id="cyc-${cycle.cycle}">`;
-      html += `<div class="cycle-title${isCur?' current':''}">${hLabel}</div>`;
-      const qualCount = cycle.entries.filter(e => e.tickets > 0).length;
-      if (qualCount > 0 && isCur) {
-        html += `<div class="qual-banner">🎫 ${qualCount} player${qualCount>1?'s have':' has'} earned a ticket this cycle</div>`;
-      }
-      const tid = `tbl-lb-${cycle.cycle}`;
-      html += `<div class="card"><div class="tbl-wrap"><table id="${tid}">`;
-      html += `<thead><tr>
-        <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
-        <th class="sortable" data-col="1">Player</th>
-        <th class="sortable num" data-col="2" data-type="num">Points</th>
-        <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
-        <th class="sortable ctr" data-col="4" data-type="num">Played</th>
-      </tr></thead><tbody>`;
-      cycle.entries.forEach((e, i) => {
-        const r   = i + 1;
-        const cls = r===1 ? 'champion' : e.tickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
-        const med = r<=3 ? medal(r)+' ' : '';
-        html += `<tr class="${cls}">
-          <td class="ctr" data-val="${r}">${med}${r}</td>
-          <td>${esc(e.player)}</td>
-          <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
-          <td class="ctr" data-val="${e.tickets}">${ticketHtml(e)}</td>
-          <td class="ctr" data-val="${e.played}">${e.played}</td>
-        </tr>`;
-      });
-      html += `</tbody></table></div>`;
-      html += `<div class="legend">🎫 = Satellite ticket &nbsp;|&nbsp; 🎁 = Freeroll ticket &nbsp;|&nbsp; Gold rows = qualified for the Monthly Finale</div>`;
-      html += `</div></div>`;
-    });
+    html += `<div id="lb-cycle-content">${renderLbCycle(cur)}</div>`;
 
     el.innerHTML = html;
-    d.cycles.forEach(c => makeSortable(`tbl-lb-${c.cycle}`));
+    makeSortable('tbl-lb-active');
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
 }
 
