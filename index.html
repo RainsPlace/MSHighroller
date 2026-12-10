@@ -429,7 +429,8 @@ function loadLeaderboard() {
       `${esc(c.label)}</a>`
     ).join('');
 
-    let html = `<div class="page-head"><h2>🏆 Leaderboard</h2>`;
+    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${SAT_IMG}" style="max-height:90px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+    html += `<div class="page-head"><h2>🏆 Leaderboard</h2>`;
     if (cur) html += `<div class="ph-sub">Current cycle: <strong style="color:var(--gold)">${esc(cur.label)}</strong>  →  Finale: ${esc(cur.finaleLabel)}</div>`;
     html += `</div>`;
     html += `<div class="cycle-nav">${pills}</div>`;
@@ -519,7 +520,8 @@ function loadAllTimeStats() {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
     if (!d.players||d.players.length===0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
 
-    let html = `<div class="page-head"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
+    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${SAT_IMG}" style="max-height:90px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+    html += `<div class="page-head"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
     html += `<div class="card"><div class="tbl-wrap"><table id="tbl-ats">`;
     html += `<thead><tr>
       <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
