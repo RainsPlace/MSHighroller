@@ -403,6 +403,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div class="sidebar-foot">
       casino.org/replaypoker
       <button onclick="clearCache()" style="display:block;width:100%;margin-top:8px;padding:6px 0;background:var(--accent);color:var(--muted);border:1px solid var(--border);border-radius:16px;cursor:pointer;font-family:'Exo 2',sans-serif;font-size:.78rem;font-weight:600;transition:background .15s,color .15s" onmouseover="this.style.background='var(--gold)';this.style.color='#1a0000'" onmouseout="this.style.background='var(--accent)';this.style.color='var(--muted)'">🔄 Refresh Data</button>
+      <div id="viewCountDisplay" style="margin-top:8px;font-size:.7rem;color:var(--muted);text-align:center;opacity:.7"></div>
     </div>
   </aside>
 
@@ -1519,6 +1520,12 @@ function clearCache() {
 // ── INIT ───────────────────────────────────────────────────────
 // Prefetch all main endpoints in parallel so tabs open instantly
 ['leaderboard','halloffame','alltimestats','ticketwinners','schedule','gamelist','latestresults'].forEach(a => api(a));
+
+// Fetch view count (not cached — always fresh, doesn't go through api())
+fetch(GAS_API + '?action=viewcount').then(r => r.json()).then(d => {
+  const el = document.getElementById('viewCountDisplay');
+  if (el && d.pageViews !== undefined) el.textContent = '👁 ' + d.pageViews.toLocaleString() + ' visits';
+}).catch(() => {});
 
 loaded['latestresults'] = true;
 loadPage('latestresults');
