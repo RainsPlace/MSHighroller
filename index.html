@@ -237,6 +237,41 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 .legend{font-size:.74rem;color:var(--muted);padding:10px 14px;border-top:1px solid var(--border2);font-style:italic}
 .cycle-summary{font-size:.8rem;color:var(--muted);padding:6px 14px;border-top:1px solid var(--border2);font-style:italic;text-align:center}
 
+/* ── LEAGUES INFO PAGE ─────────────────────────────────────────── */
+.li-wrap{max-width:860px;margin:0 auto}
+.li-intro{color:var(--muted);font-size:.88rem;margin-bottom:18px;line-height:1.6}
+.li-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.li-card::before{content:"";display:block;height:3px;background:var(--border)}
+.li-card.nw::before{background:#2ecfff}
+.li-card.ob::before{background:#b07eef}
+.li-card.wh::before{background:#e8b84b}
+.li-card.eb::before{background:#e85050}
+.li-card.mg::before{background:#a0b8d0}
+.li-card.hr::before{background:#60c080}
+.li-card-hdr{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 10px;border-bottom:1px solid var(--border2)}
+.li-card-icon{font-size:1.5rem;flex-shrink:0;line-height:1}
+.li-card-name{display:block;font-weight:700;font-size:1.0rem;color:var(--gold);font-family:'Cinzel',serif}
+.li-card-tag{display:block;font-size:.74rem;color:var(--muted);margin-top:3px}
+.li-card-body{padding:14px 16px}
+.li-desc{font-size:.86rem;color:var(--text);margin-bottom:12px;line-height:1.6}
+.li-section-title{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:7px;margin-top:13px}
+.li-section-title:first-child{margin-top:0}
+.li-schedule{display:flex;flex-direction:column;gap:3px;margin-bottom:3px}
+.li-sched-row{display:grid;grid-template-columns:90px 105px 1fr;gap:6px;font-size:.82rem;padding:5px 0;border-bottom:1px solid var(--border2)}
+.li-sched-row:last-child{border-bottom:none}
+.li-sched-day{color:var(--gold);font-weight:600}
+.li-sched-time{color:var(--muted)}
+.li-sched-game{color:var(--text)}
+.li-sched-note{color:var(--muted);font-size:.77rem}
+.li-week-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:3px}
+.li-links{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:3px}
+.li-link{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;text-decoration:none;background:var(--accent);color:var(--muted);border:1px solid var(--border);transition:background .15s,color .15s}
+.li-link:hover{background:var(--accent2);color:var(--gold)}
+.li-org-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:3px}
+.li-org-link{color:var(--muted);font-size:.82rem;text-decoration:none;border-bottom:1px dotted var(--border);padding-bottom:1px;transition:color .15s}
+.li-org-link:hover{color:var(--gold)}
+.li-join-note{font-size:.76rem;color:var(--muted2);font-style:italic;margin-top:10px}
+
 /* ── RESPONSIVE ───────────────────────────────────────────────── */
 @media(max-width:680px){
   .mobile-header{display:block}
@@ -246,6 +281,8 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
   .metric-val{font-size:1.5rem}
   .sched-name{display:none}
   .page{padding:12px}
+  .li-week-grid{grid-template-columns:1fr}
+  .li-sched-row{grid-template-columns:70px 90px 1fr}
 }
 </style>
 </head>
@@ -280,12 +317,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <button class="nav-item" data-page="dashboard">📊 Dashboard</button>
 
     <div class="nav-section">Leagues</div>
-    <a class="nav-link" href="https://rainsplace.github.io/EverythingInOnePlace/" target="_blank">🗺 All Leagues</a>
-    <a class="nav-link" href="https://rainsplace.github.io/NWWebApp/" target="_blank">❄️ Nordic Warriors</a>
-    <a class="nav-link" href="https://rainsplace.github.io/OBLB/" target="_blank">⭐ Orion's Belt</a>
-    <a class="nav-link" href="https://rainsplace.github.io/HighRoller/" target="_blank">💰 High Rollers</a>
-    <a class="nav-link" href="https://rainsplace.github.io/EBApp/" target="_blank">🌅 Early Birds</a>
-    <a class="nav-link" href="https://rainsplace.github.io/MGWebApp/" target="_blank">🌙 Midnight Grind</a>
+    <button class="nav-item" data-page="leagues">🗺 My Private Leagues</button>
 
     <div class="sidebar-foot">casino.org/replaypoker</div>
   </aside>
@@ -299,6 +331,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div id="page-ticketwinners" class="page"><div class="loading">Loading ticket winners…</div></div>
     <div id="page-schedule"    class="page"><div class="loading">Loading schedule…</div></div>
     <div id="page-dashboard"   class="page"><div class="loading">Loading dashboard…</div></div>
+    <div id="page-leagues"     class="page"></div>
 
   </main>
 </div>
@@ -308,14 +341,15 @@ const GAS_API = 'https://script.google.com/macros/s/AKfycbywolzuh9E97lLsPB3Xv9t9
 const SAT_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/SATELLITEHR25M.jpg';
 const MON_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/Monthly%20Superstar%20Highroller.png';
 
-const PAGES = ['leaderboard','halloffame','alltimestats','ticketwinners','schedule','dashboard'];
+const PAGES = ['leaderboard','halloffame','alltimestats','ticketwinners','schedule','dashboard','leagues'];
 const PAGE_LABELS = {
-  leaderboard: '🏆 Leaderboard',
-  halloffame:  '🏅 Hall of Fame',
-  alltimestats:'📡 Sat Stats',
+  leaderboard:  '🏆 Leaderboard',
+  halloffame:   '🏅 Hall of Fame',
+  alltimestats: '📡 Sat Stats',
   ticketwinners:'🎫 Ticket Winners',
-  schedule:    '📅 Schedule',
-  dashboard:   '📊 Dashboard'
+  schedule:     '📅 Schedule',
+  dashboard:    '📊 Dashboard',
+  leagues:      '🗺 My Private Leagues'
 };
 const loaded = {};
 let activePage = 'leaderboard';
@@ -423,6 +457,7 @@ function loadPage(page) {
   else if (page==='ticketwinners') loadTicketWinners();
   else if (page==='schedule')      loadSchedule();
   else if (page==='dashboard')     loadDashboard();
+  else if (page==='leagues')       loadLeagues();
 }
 
 // ── LEADERBOARD ────────────────────────────────────────────────
@@ -752,6 +787,310 @@ function renderDashCycle(cycle) {
     html += `<div class="no-data" style="padding:14px">No ticket winners this cycle.</div>`;
   }
   return html;
+}
+
+// ── LEAGUES INFO (static) ──────────────────────────────────────
+function loadLeagues() {
+  document.getElementById('page-leagues').innerHTML = `
+<div class="page-head"><h2>🗺 All My Private Leagues</h2><div class="ph-sub">Six private leagues, one community &mdash; from team poker to individual grinders, early birds to night owls.</div></div>
+<div class="li-wrap">
+
+  <!-- Nordic Warriors -->
+  <div class="li-card nw">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">⚔️</span>
+      <div><span class="li-card-name">Nordic Warriors</span><span class="li-card-tag">Individual Points League · Private · 20,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Nordic Warriors is an individual points-based league with no attendance requirement. Play any or all games — your top 12 Hold'em finishes and top 12 Omaha Hi/Lo finishes count toward the leaderboard each quarter. Show up when you can, compete at your own pace.</p>
+      <div class="li-section-title">Weekly Schedule (EST)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Tuesday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Medieval Matrix <span class="li-sched-note">Omaha Hi/Lo</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Friday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Valhalla's Chosen <span class="li-sched-note">NL Hold'em</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Saturday</span><span class="li-sched-time">6:30 PM</span><span class="li-sched-game">Thor's Hammer <span class="li-sched-note">Omaha Hi/Lo</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Saturday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Odin's Army <span class="li-sched-note">NL Hold'em</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/67" target="_blank" rel="noopener">🏰 League Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/NWWebApp/" target="_blank" rel="noopener">📊 Web App Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/12rb6HCY_sctnkSWpIGYN0aFILAp7lTrrJBxIe7PuoTw/edit?usp=sharing" target="_blank" rel="noopener">📋 Sheets Leaderboard</a>
+        <a class="li-link" href="https://forum.casino.org/t/nordic-warriors-league/43535/9999" target="_blank" rel="noopener">💬 Forum</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Orion's Belt -->
+  <div class="li-card ob">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">⭐</span>
+      <div><span class="li-card-name">Orion's Belt Team Poker League</span><span class="li-card-tag">Team League · Two-Month Cycles · Three Divisions · Once a Week · 20,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Orion's Belt is a team-based poker league inspired by the three stars in Orion's Belt — Alnitak, Alnilam, and Mintaka. You play as an individual while competing on a team, with separate tables running simultaneously. Seasons run in two-month cycles across three rotating divisions.</p>
+      <div class="li-section-title">Weekly Schedule (ET)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Sunday</span><span class="li-sched-time">11:00 AM</span><span class="li-sched-game">Weekly Game <span class="li-sched-note">All three divisions</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/81" target="_blank" rel="noopener">🏰 Alnitak Lobby</a>
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/82" target="_blank" rel="noopener">🏰 Alnilam Lobby</a>
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/83" target="_blank" rel="noopener">🏰 Mintaka Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/OBLB/" target="_blank" rel="noopener">📊 Web App Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/17ikWbLuxYSBvZaQYnoMfsKRzUNlhujPWAHCKFwCRYRI/edit?gid=1885499830#gid=1885499830" target="_blank" rel="noopener">📋 Sheets Leaderboard</a>
+        <a class="li-link" href="https://forum.casino.org/t/orions-belt-team-poker/57677/9999" target="_blank" rel="noopener">💬 Forum</a>
+        <a class="li-link" href="https://docs.google.com/document/d/e/2PACX-1vQUMrFRBbHeECRuUf4t3Pmh0_aAtVkaR4CxPh1IPVFXSS4qYeUR8EOAqviqv99ub1wORQIb60CU5qo3/pub" target="_blank" rel="noopener">📖 How It Works</a>
+        <a class="li-link" href="https://script.google.com/macros/s/AKfycbwUHbg75pPTY1-kvNNd8DxRh_CyZCkDNTjrmzcrw8oKA3o3Yw2gOKoNImtazZVchmzD/exec" target="_blank" rel="noopener">🎖 Captain's Hub</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Wildhorses -->
+  <div class="li-card wh">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🐎</span>
+      <div><span class="li-card-name">Weedwoman420's Wildhorses Poker League</span><span class="li-card-tag">Poker Variety League · Bi-Weekly Rotation · Six Game Types · 20,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Wildhorses embraces poker variety in a bi-weekly rotating format inspired by H.O.R.S.E. — six different game types spread across two alternating weeks. Always check the lobby for any schedule updates.</p>
+      <div class="li-week-grid">
+        <div>
+          <div class="li-section-title">Week One</div>
+          <div class="li-schedule">
+            <div class="li-sched-row"><span class="li-sched-day">Tue</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">NL Royal Hold'em <span class="li-sched-note">(Secretariat)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Tue</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">NL Royal Hold'em <span class="li-sched-note">(Pilgrim)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Thu</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">FL 7 Card Stud <span class="li-sched-note">(Silver)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Thu</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">FL 7 Card Stud <span class="li-sched-note">(Mr Ed)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Fri</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">NL Omaha Hi/Lo <span class="li-sched-note">(Bullseye)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Sat</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">NL Omaha Hi/Lo <span class="li-sched-note">(Affirmed)</span></span></div>
+          </div>
+        </div>
+        <div>
+          <div class="li-section-title">Week Two</div>
+          <div class="li-schedule">
+            <div class="li-sched-row"><span class="li-sched-day">Tue</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">PL Omaha <span class="li-sched-note">(Trigger)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Tue</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">PL Omaha <span class="li-sched-note">(Spirit)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Thu</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">FL Stud Hi/Lo <span class="li-sched-note">(Traveler)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Thu</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">FL Stud Hi/Lo <span class="li-sched-note">(Shadowfax)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Fri</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">NL Hold'em <span class="li-sched-note">(Black Beauty)</span></span></div>
+            <div class="li-sched-row"><span class="li-sched-day">Sat</span><span class="li-sched-time">10:00 AM</span><span class="li-sched-game">NL Hold'em <span class="li-sched-note">(Sea Biscuit)</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://casino.org/replaypoker/leagues/58" target="_blank" rel="noopener">🏰 League Lobby</a>
+        <a class="li-link" href="https://mnorrismarshall-web.github.io/Wildhorses/" target="_blank" rel="noopener">📊 Web App Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/1RB39pF7h4wl4WODQsSTmNnQJOcLAIuwVvSvIPTtsiS4/edit?usp=sharing" target="_blank" rel="noopener">📋 Sheets Leaderboard</a>
+        <a class="li-link" href="https://forum.casino.org/t/wildhorses-poker-league/37500/9999" target="_blank" rel="noopener">💬 Forum</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Weedwoman420" target="_blank" rel="noopener">Weedwoman420</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- High Roller Series -->
+  <div class="li-card hr">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🎰</span>
+      <div><span class="li-card-name">High Roller Series</span><span class="li-card-tag">High Stakes · Weekly Events · 250,000+ Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">The High Roller Series runs inside the Leagues Invitational lobby and features the highest-stakes games in the private league community. Three games run each week — High Roller Open on Sunday, Big Ballerz on Wednesday, and a Deep Stack event alternating between NLHE and Omaha Hi/Lo each Monday — drawing the best players from across all leagues.</p>
+      <div class="li-section-title">Weekly Schedule (EST)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Sunday</span><span class="li-sched-time">6:30 PM</span><span class="li-sched-game">High Roller Open <span class="li-sched-note">NL Hold'em · 250k entry</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Wednesday</span><span class="li-sched-time">7:00 PM</span><span class="li-sched-game">Big Ballerz <span class="li-sched-note">Omaha Hi/Lo · 250k entry</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Mon (alt)</span><span class="li-sched-time">6:30 PM</span><span class="li-sched-game">Deep Stack NLHE <span class="li-sched-note">NL Hold'em · 250k entry</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Mon (alt)</span><span class="li-sched-time">6:30 PM</span><span class="li-sched-game">Deep Stack NLOL <span class="li-sched-note">Omaha Hi/Lo · 250k entry</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/77" target="_blank" rel="noopener">🏰 League Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/HighRoller/" target="_blank" rel="noopener">📊 High Rollers Web App</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/1tR7bD0Kv7vuFX_FJVZF7RxsStf6OUI6Nr21LTp9Hp6s/edit?gid=34561392#gid=34561392" target="_blank" rel="noopener">📋 High Rollers Leaderboard</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Weedwoman420" target="_blank" rel="noopener">Weedwoman420</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/SuzyQQ" target="_blank" rel="noopener">SuzyQQ</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Rainman772" target="_blank" rel="noopener">Rainman772</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Despina11" target="_blank" rel="noopener">Despina11</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Sue13" target="_blank" rel="noopener">Sue13</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Whit's Bounty Open & Player Appreciation -->
+  <div class="li-card">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🎖</span>
+      <div><span class="li-card-name">Whit's Bounty Open &amp; Player Appreciation</span><span class="li-card-tag">Multi-League · Special Events · Open to League Members · 5,000–20,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Whit's Bounty Open is a Wednesday afternoon rebuy/addon/bounty tournament open to all league members. Player Appreciation events run monthly — two Sunday MTTs and a Last Wednesday Player Appreciation NLHE — with massive added prize pools and no leaderboard pressure.</p>
+      <div class="li-section-title">Whit's Bounty Open</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Wednesday</span><span class="li-sched-time">2:30 PM EST</span><span class="li-sched-game">Whit's Bounty Open <span class="li-sched-note">NL Hold'em · 20k · Rebuy/Addon/Bounties · 500k Guaranteed</span></span></div>
+      </div>
+      <div class="li-section-title">Player Appreciation Events</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">1st Sunday</span><span class="li-sched-time">11:00 AM PST</span><span class="li-sched-game">Player Appreciation <span class="li-sched-note">NL Omaha Hi/Lo · 5k entry · 1,000,000 added</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Last Wednesday</span><span class="li-sched-time">11:00 AM EST</span><span class="li-sched-game">Player Appreciation NLHE <span class="li-sched-note">NL Hold'em · 5k entry · 1,000,000 added</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Last Sunday</span><span class="li-sched-time">11:00 AM PST</span><span class="li-sched-game">Player Appreciation <span class="li-sched-note">NL Hold'em · 5k entry · 1,000,000 added</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/77" target="_blank" rel="noopener">🏰 League Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/Player-Appreciation/" target="_blank" rel="noopener">📊 Player Appreciation Web App</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/1E47o1t4A5CcSoFHOq9_sfQOztZQmgP5Lx9s9RNcNW8I/edit?gid=2100284398#gid=2100284398" target="_blank" rel="noopener">📋 Player Appreciation Leaderboard</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Weedwoman420" target="_blank" rel="noopener">Weedwoman420</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/SuzyQQ" target="_blank" rel="noopener">SuzyQQ</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Rainman772" target="_blank" rel="noopener">Rainman772</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Despina11" target="_blank" rel="noopener">Despina11</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Sue13" target="_blank" rel="noopener">Sue13</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Midnight Grind -->
+  <div class="li-card mg">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🌙</span>
+      <div><span class="li-card-name">Midnight Grind Team Poker</span><span class="li-card-tag">Team League · Private · Played Inside Leagues Invitational · 20,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Midnight Grind is a private team poker league whose games run inside the Leagues Invitational lobby. Each session is named after the day it's played. Teams battle across four weekly grinds for a spot on the leaderboard.</p>
+      <div class="li-section-title">Weekly Schedule (9:00 PM EST)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Monday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Monday Grind</span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Wednesday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Wednesday Grind</span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Thursday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Thursday Grind</span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Sunday</span><span class="li-sched-time">9:00 PM</span><span class="li-sched-game">Sunday Grind</span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/77" target="_blank" rel="noopener">🏰 Leagues Invitational Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/MGWebApp/" target="_blank" rel="noopener">📊 Web App Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/1T6rjwont2RfZ2PQY4D6ejgocLeN3WqNH7HYH5jsdpm8/edit?gid=2112906447#gid=2112906447" target="_blank" rel="noopener">📋 Sheets Leaderboard</a>
+        <a class="li-link" href="https://rainsplace.github.io/Avatars/" target="_blank" rel="noopener">🎭 Team Avatars</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_snowman_" target="_blank" rel="noopener">_snowman_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/SuzyQQ" target="_blank" rel="noopener">SuzyQQ</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Rainman772" target="_blank" rel="noopener">Rainman772</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Despina11" target="_blank" rel="noopener">Despina11</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Sue13" target="_blank" rel="noopener">Sue13</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Early Birds -->
+  <div class="li-card eb">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🐦</span>
+      <div><span class="li-card-name">Early Birds Team League</span><span class="li-card-tag">Team League · Private · Daily Midday Games · 5,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Early Birds is a team-based private league with daily midday games in both MTT and cutthroat formats. Five game types rotate through the week, with each scored session paired with a fast-paced cutthroat event. Monthly Members Appreciation games are open to all with an added prize pool.</p>
+      <div class="li-section-title">Weekly Schedule (EDT)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Monday</span><span class="li-sched-time">2:30 PM</span><span class="li-sched-game">Royal Tea Party <span class="li-sched-note">NL Royal Hold'em · 6-max · + Cutthroat Royal</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Tuesday</span><span class="li-sched-time">2:30 PM</span><span class="li-sched-game">Down-The-River <span class="li-sched-note">FL 7 Card Stud Hi/Lo · 6-max · + Cutthroat Stud</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Thursday</span><span class="li-sched-time">2:30 PM</span><span class="li-sched-game">Split The Pot <span class="li-sched-note">Omaha Hi/Lo · 6-max · + Cutthroat Omaha</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Friday</span><span class="li-sched-time">2:30 PM</span><span class="li-sched-game">Team Practice <span class="li-sched-note">Rotating game type · not scored</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Saturday</span><span class="li-sched-time">2:30 PM</span><span class="li-sched-game">Go For Broke <span class="li-sched-note">NL Hold'em · 6-max · + Cutthroat Hold'em</span></span></div>
+      </div>
+      <div class="li-section-title">Monthly Events</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">1st &amp; Last Sun</span><span class="li-sched-time">2:30 PM EDT</span><span class="li-sched-game">Members Appreciation MTT <span class="li-sched-note">NL Hold'em or Omaha Hi/Lo · Bounties · Added Prize Pool · Not Scored</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://www.casino.org/replaypoker/leagues/65" target="_blank" rel="noopener">🏰 League Lobby</a>
+        <a class="li-link" href="https://rainsplace.github.io/EBApp/" target="_blank" rel="noopener">📊 Web App Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/15uamnSc938MlU2FWu0KQibobJYtALHKU_Wgkf7VhTOQ/edit?gid=2112906447#gid=2112906447" target="_blank" rel="noopener">📋 Sheets Leaderboard</a>
+        <a class="li-link" href="https://docs.google.com/document/d/1Whcr8I2p2DkAgavXwNzMfeEHM9tByjaK7wzUC_04xes/edit?usp=sharing" target="_blank" rel="noopener">📖 New Player Info</a>
+        <a class="li-link" href="https://script.google.com/macros/s/AKfycbwyseXz3fBGATsMZjcgAdvpm3w_dPrOM9vOwIlkwyn-I1J05pIGablBnAaSnJU7B8RWEA/exec" target="_blank" rel="noopener">🎖 Captain's Hub</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Weedwoman420" target="_blank" rel="noopener">Weedwoman420</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/SuzyQQ" target="_blank" rel="noopener">SuzyQQ</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Grampenstein" target="_blank" rel="noopener">Grampenstein</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Sue13" target="_blank" rel="noopener">Sue13</a>
+      </div>
+      <p class="li-join-note">Interested in joining? Send a message or friend request to any organizer above.</p>
+    </div>
+  </div>
+
+  <!-- Gramps University -->
+  <div class="li-card eb">
+    <div class="li-card-hdr">
+      <span class="li-card-icon">🎓</span>
+      <div><span class="li-card-name">Gramps University</span><span class="li-card-tag">Early Birds Training League · Open to EB Members · 1,000 Chip Entry</span></div>
+    </div>
+    <div class="li-card-body">
+      <p class="li-desc">Gramps University is the Early Birds training camp — a low-stakes practice league where members sharpen their skills across rotating game types to prepare for team competition. Entry is just 1,000 chips, so there's no pressure, only practice. GU also serves as the home for Early Birds Members Appreciation events, open to all EB members with a generous added prize pool.</p>
+      <div class="li-section-title">Friday Rotation (2:30 PM EDT)</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">Week 1</span><span class="li-sched-time">Friday</span><span class="li-sched-game">FL 7 Card Stud Hi/Lo <span class="li-sched-note">1,000 chip entry</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Week 2</span><span class="li-sched-time">Friday</span><span class="li-sched-game">NL Omaha Hi/Lo <span class="li-sched-note">1,000 chip entry</span></span></div>
+        <div class="li-sched-row"><span class="li-sched-day">Week 3</span><span class="li-sched-time">Friday</span><span class="li-sched-game">NL Royal Hold'em <span class="li-sched-note">1,000 chip entry</span></span></div>
+      </div>
+      <div class="li-section-title">Members Appreciation Events</div>
+      <div class="li-schedule">
+        <div class="li-sched-row"><span class="li-sched-day">1st &amp; Last Sun</span><span class="li-sched-time">2:30 PM EDT</span><span class="li-sched-game">Members Appreciation MTT <span class="li-sched-note">NL Hold'em or Omaha Hi/Lo · Alternating · Added Prize Pool</span></span></div>
+      </div>
+      <div class="li-section-title">Links</div>
+      <div class="li-links">
+        <a class="li-link" href="https://docs.google.com/spreadsheets/d/1qZphyZeFvod-Eecm1HAt9PJZphx-CiZlJHC5n-sZCrI/edit?gid=1313007334#gid=1313007334" target="_blank" rel="noopener">📋 Leaderboard</a>
+        <a class="li-link" href="https://script.google.com/macros/s/AKfycbwyseXz3fBGATsMZjcgAdvpm3w_dPrOM9vOwIlkwyn-I1J05pIGablBnAaSnJU7B8RWEA/exec" target="_blank" rel="noopener">🎖 EB Captain's Hub</a>
+      </div>
+      <div class="li-section-title">Organizers</div>
+      <div class="li-org-links">
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Grampenstein" target="_blank" rel="noopener">Grampenstein</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Weedwoman420" target="_blank" rel="noopener">Weedwoman420</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/SuzyQQ" target="_blank" rel="noopener">SuzyQQ</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/_Rain_" target="_blank" rel="noopener">_Rain_</a>
+        <a class="li-org-link" href="https://www.casino.org/replaypoker/profile/Sue13" target="_blank" rel="noopener">Sue13</a>
+      </div>
+      <p class="li-join-note">Early Birds members are welcome anytime — just show up and play. Questions? Reach out to any organizer above.</p>
+    </div>
+  </div>
+
+</div>`;
 }
 
 // ── INIT ───────────────────────────────────────────────────────
