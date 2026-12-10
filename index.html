@@ -278,6 +278,18 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
 .chip-winner-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:5px}
 .chip-winner-player{font-weight:700;font-size:.9rem;color:var(--text)}
 .chip-winner-prize{font-size:.82rem;color:var(--green);margin-top:2px}
+/* Flat podium — all ticket holders equal 1st place */
+.podium-winners-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:18px 14px 0}
+.podium-winner-box{
+  background:linear-gradient(180deg,#2a1800,var(--panel));
+  border:2px solid #ffd700;border-radius:10px;
+  padding:14px 12px;text-align:center;min-width:110px;max-width:200px;flex:1
+}
+.podium-platform{
+  text-align:center;padding:9px 14px;margin-top:0;
+  background:#2a1800;border-top:2px solid #ffd700;
+  color:#ffd700;font-weight:700;font-size:.82rem;letter-spacing:.05em
+}
 
 /* ── LEAGUES INFO PAGE ─────────────────────────────────────────── */
 .li-wrap{max-width:860px;margin:0 auto}
@@ -1166,68 +1178,49 @@ function loadLatestResults() {
       <span class="lr-pill">Finale: <strong>${esc(g.finaleLabel)}</strong></span>
     </div>`;
 
-    const tickets  = g.entries.filter(e => e.isTicket);
-    const chips    = g.entries.filter(e => !e.isTicket);
+    const tickets = g.entries.filter(e => e.isTicket);
+    const chips   = g.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
     const podiumLabel = isMon ? '🏆 Podium' : (tickets.length > 0 ? '🎫 Ticket Winners' : '🏆 Results');
 
     html += `<div class="card"><div class="card-head">${podiumLabel}</div>`;
 
-    // Podium: use first 3 entries by finish order; arrange as 2nd|1st|3rd when all 3 exist
-    const podiumEntries = g.entries.slice(0, 3);
+    if (isMon) {
+      // Monthly finale — traditional 1st / 2nd / 3rd staircase
+      const pe = g.entries.slice(0, 3);
+      function podiumSlot(entry, dr) {
+        const med = dr===1?'🥇':dr===2?'🥈':'🥉';
+        const prz = entry.isTicket ? `<span class="badge-ticket">🎫 Ticket</span>`
+          : (entry.prize && entry.prize!=='0' ? `<span style="color:var(--green);font-size:.78rem">💰 ${esc(entry.prize)}</span>` : '');
+        return `<div class="podium-col"><div class="podium-box rank${dr}"><div class="podium-medal">${med}</div><div class="podium-name">${esc(entry.player)}</div><div class="podium-badge">${prz}</div></div><div class="podium-step rank${dr}">#${entry.position}</div></div>`;
+      }
+      html += `<div class="podium-stage">`;
+      if (pe.length>=3){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1)+podiumSlot(pe[2],3); }
+      else if (pe.length===2){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1); }
+      else if (pe.length===1){ html+=podiumSlot(pe[0],1); }
+      html += `</div>`;
 
-    function podiumSlot(entry, displayRank) {
-      const med = displayRank===1 ? '🥇' : displayRank===2 ? '🥈' : '🥉';
-      const prizeHtml = entry.isTicket
-        ? `<span class="badge-ticket">🎫 Ticket</span>`
-        : (entry.prize && entry.prize !== '0'
-            ? `<span style="color:var(--green);font-size:.78rem">💰 ${esc(entry.prize)}</span>`
-            : '');
-      return `<div class="podium-col">
-        <div class="podium-box rank${displayRank}">
-          <div class="podium-medal">${med}</div>
-          <div class="podium-name">${esc(entry.player)}</div>
-          <div class="podium-badge">${prizeHtml}</div>
-        </div>
-        <div class="podium-step rank${displayRank}">#${entry.position}</div>
-      </div>`;
-    }
-
-    html += `<div class="podium-stage">`;
-    if (podiumEntries.length >= 3) {
-      html += podiumSlot(podiumEntries[1], 2);
-      html += podiumSlot(podiumEntries[0], 1);
-      html += podiumSlot(podiumEntries[2], 3);
-    } else if (podiumEntries.length === 2) {
-      html += podiumSlot(podiumEntries[1], 2);
-      html += podiumSlot(podiumEntries[0], 1);
-    } else if (podiumEntries.length === 1) {
-      html += podiumSlot(podiumEntries[0], 1);
-    }
-    html += `</div>`;
-
-    // Extra ticket winners beyond the top 3 shown on podium
-    const extraTickets = tickets.filter(e => e.position > (podiumEntries[2] ? podiumEntries[2].position : 999));
-    if (extraTickets.length > 0) {
-      html += `<div class="podium-extra">`;
-      extraTickets.forEach(e => {
-        html += `<div class="podium-extra-box">
-          <div class="pe-pos">#${e.position}</div>
-          <div class="pe-name">${esc(e.player)}</div>
-          <div class="pe-prize"><span class="badge-ticket">🎫 Ticket</span></div>
+    } else {
+      // Satellite / freeroll — all ticket holders are equal 1st place, same-height boxes
+      if (tickets.length > 0) {
+        html += `<div class="podium-winners-grid">`;
+        tickets.forEach(t => {
+          html += `<div class="podium-winner-box">
+            <div class="podium-medal">🥇</div>
+            <div class="podium-name">${esc(t.player)}</div>
+            <div class="podium-badge"><span class="badge-ticket">🎫 Ticket</span></div>
+          </div>`;
+        });
+        html += `</div>`;
+        html += `<div class="podium-platform">🥇 1st Place — Ticket Winner${tickets.length>1?'s':''}</div>`;
+      }
+      chips.forEach(c => {
+        html += `<div class="chip-winner-box">
+          <div class="chip-winner-label">💰 Chip Prize — Position #${c.position}</div>
+          <div class="chip-winner-player">${esc(c.player)}</div>
+          <div class="chip-winner-prize">${esc(c.prize)}</div>
         </div>`;
       });
-      html += `</div>`;
     }
-
-    // Chip prize winners (non-ticket ITM)
-    chips.forEach(c => {
-      if (!c.prize || c.prize === '0') return;
-      html += `<div class="chip-winner-box">
-        <div class="chip-winner-label">💰 Chip Prize — Position #${c.position}</div>
-        <div class="chip-winner-player">${esc(c.player)}</div>
-        <div class="chip-winner-prize">${esc(c.prize)}</div>
-      </div>`;
-    });
 
     html += `</div>`; // close podium card
 
@@ -1243,7 +1236,7 @@ function loadLatestResults() {
         <th class="sortable num" data-col="3" data-type="num">Points</th>
       </tr></thead><tbody>`;
       g.entries.forEach((e, i) => {
-        const cls = e.position===1 ? 'champion' : e.isTicket ? 'qualified' : (i%2===0?'row-odd':'row-even');
+        const cls = e.isTicket ? 'qualified' : (i%2===0?'row-odd':'row-even');
         const med = e.position <= 3 ? medal(e.position) + ' ' : '';
         const prz = e.isTicket
           ? `<span class="badge-ticket">🎫 Ticket</span>`
