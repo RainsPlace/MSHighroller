@@ -845,7 +845,7 @@ function loadTicketWinners() {
     html += `<div class="ph-sub">${d.totalWins} ticket${d.totalWins!==1?'s':''} awarded — ${d.totalUsed} used in Monthly Finales</div></div>`;
 
     // ── CURRENT CYCLE card ───────────────────────────────────────
-    const curWinners = d.allWinners.filter(w => w.cycle === d.currentCycle);
+    const curWinners = d.allWinners.filter(w => w.cycle === d.currentCycle && !w.usedTicket);
     html += `<div class="card" style="border:1px solid var(--gold2)">`;
     html += `<div class="card-head" style="background:var(--accent2);color:var(--gold2)">⭐ Current Cycle: ${esc(d.currentCycleLabel)} → Finale: ${esc(d.currentFinaleLabel)} <span style="margin-left:auto;font-size:.8rem;font-weight:400">${curWinners.length} qualified</span></div>`;
     if (curWinners.length === 0) {
