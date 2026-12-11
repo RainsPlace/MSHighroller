@@ -844,6 +844,31 @@ function loadTicketWinners() {
     let html = `<div class="page-head"><h2>🎫 Ticket Winners</h2>`;
     html += `<div class="ph-sub">${d.totalWins} ticket${d.totalWins!==1?'s':''} awarded — ${d.totalUsed} used in Monthly Finales</div></div>`;
 
+    // ── CURRENT CYCLE card ───────────────────────────────────────
+    const curWinners = d.allWinners.filter(w => w.cycle === d.currentCycle);
+    html += `<div class="card" style="border:1px solid var(--gold2)">`;
+    html += `<div class="card-head" style="background:var(--accent2);color:var(--gold2)">⭐ Current Cycle: ${esc(d.currentCycleLabel)} → Finale: ${esc(d.currentFinaleLabel)} <span style="margin-left:auto;font-size:.8rem;font-weight:400">${curWinners.length} qualified</span></div>`;
+    if (curWinners.length === 0) {
+      html += `<div class="no-data" style="padding:14px">No tickets won yet this cycle.</div>`;
+    } else {
+      html += `<div class="tbl-wrap"><table id="tbl-tw-cur"><thead><tr>
+        <th class="ctr" style="width:36px">#</th>
+        <th class="sortable" data-col="1">Player</th>
+        <th class="sortable" data-col="2">Date Won</th>
+        <th class="sortable ctr" data-col="3">Source</th>
+      </tr></thead><tbody>`;
+      curWinners.forEach((w, i) => {
+        html += `<tr class="${i%2===0?'row-odd':'row-even'}">
+          <td class="ctr">${i+1}</td>
+          <td>${esc(w.player)}</td>
+          <td>${esc(w.date)}</td>
+          <td class="ctr" data-val="${w.source}">${srcBadge(w.source)}</td>
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+    }
+    html += `</div>`;
+
     // ── ALL TICKET WINNERS card ──────────────────────────────────
     html += `<div class="card">`;
     html += `<div class="card-head">🎫 All Ticket Winners <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${d.totalWins} total · ${d.totalUsed} used</span></div>`;
@@ -927,6 +952,7 @@ function loadTicketWinners() {
     }
 
     el.innerHTML = html;
+    if (curWinners.length > 0) makeSortable('tbl-tw-cur');
     makeSortable('tbl-tw-all');
     if (d.unused && d.unused.length > 0) makeSortable('tbl-tw-unused');
     if (d.finales) d.finales.forEach(f => makeSortable(`tbl-tw-f-${f.cycle}`));
