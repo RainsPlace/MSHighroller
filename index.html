@@ -1521,8 +1521,8 @@ function clearCache() {
 // Prefetch all main endpoints in parallel so tabs open instantly
 ['leaderboard','halloffame','alltimestats','ticketwinners','schedule','gamelist','latestresults'].forEach(a => api(a));
 
-// Fetch view count (not cached — always fresh, doesn't go through api())
-fetch(GAS_API + '?action=viewcount').then(r => r.json()).then(d => {
+// Ping on every load (increments + returns count) — works from GAS or GitHub Pages
+fetch(GAS_API + '?action=ping').then(r => r.json()).then(d => {
   const el = document.getElementById('viewCountDisplay');
   if (el && d.pageViews !== undefined) el.textContent = '👁 ' + d.pageViews.toLocaleString() + ' visits';
 }).catch(() => {});
