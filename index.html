@@ -189,6 +189,10 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
   padding:5px 4px 2px;color:#b080f0;font-weight:700;font-size:.82rem;
   margin:14px 0 4px
 }
+.tw-section-head{
+  margin:22px 0 8px;font-family:'Cinzel',serif;font-size:.85rem;color:var(--gold);
+  letter-spacing:.06em;text-align:center;border-top:1px solid var(--gold);padding-top:12px
+}
 .sched-row{
   display:grid;grid-template-columns:88px 1fr 70px;gap:8px;
   padding:10px 14px;align-items:center;
@@ -511,6 +515,11 @@ function api(action, params) {
 function fmtNum(n)   { return Number(n).toLocaleString(); }
 function esc(s)      { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function medal(pos)  { return pos===1?'🥇':pos===2?'🥈':pos===3?'🥉':pos; }
+function srcBadge(src) {
+  if (src==='freeroll') return `<span class="badge-fr">🎁 Freeroll</span>`;
+  if (src==='founding') return `<span class="badge-founding">🎀 Contributor</span>`;
+  return `<span class="badge-sat">🛰 Satellite</span>`;
+}
 
 function ticketHtml(e) {
   const parts = [];
@@ -830,61 +839,97 @@ function loadTicketWinners() {
   const el = document.getElementById('page-ticketwinners');
   api('ticketwinners').then(d => {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
-    if (!d.cycles||d.cycles.length===0) { el.innerHTML = '<div class="no-data">No ticket winners yet.</div>'; return; }
-
-    const totalWins  = d.cycles.reduce((s,c) => s + c.wins.length, 0);
-    const totalUsed  = d.cycles.reduce((s,c) => s + c.usedCount, 0);
+    if (!d.allWinners || d.allWinners.length === 0) { el.innerHTML = '<div class="no-data">No ticket winners yet.</div>'; return; }
 
     let html = `<div class="page-head"><h2>🎫 Ticket Winners</h2>`;
-    html += `<div class="ph-sub">${totalWins} ticket${totalWins!==1?'s':''} awarded across ${d.cycles.length} cycle${d.cycles.length!==1?'s':''} — ${totalUsed} used in the Monthly Finale</div></div>`;
+    html += `<div class="ph-sub">${d.totalWins} ticket${d.totalWins!==1?'s':''} awarded — ${d.totalUsed} used in Monthly Finales</div></div>`;
 
-    let renderedYear = null;
-    d.cycles.forEach(cycle => {
-      const y = String(cycle.year);
-      if (y !== renderedYear) { renderedYear = y; html += `<div class="cycle-year">━━━ ${y} ━━━</div>`; }
-      const tid = `tbl-tw-${cycle.cycle}`;
+    // ── ALL TICKET WINNERS card ──────────────────────────────────
+    html += `<div class="card">`;
+    html += `<div class="card-head">🎫 All Ticket Winners <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${d.totalWins} total · ${d.totalUsed} used</span></div>`;
+    html += `<div class="tbl-wrap"><table id="tbl-tw-all"><thead><tr>
+      <th class="ctr" style="width:36px">#</th>
+      <th class="sortable" data-col="1">Player</th>
+      <th class="sortable" data-col="2">Date Won</th>
+      <th class="sortable ctr" data-col="3">Source</th>
+      <th class="sortable ctr" data-col="4">Ticket Cycle</th>
+      <th class="sortable ctr" data-col="5">Used?</th>
+      <th class="sortable ctr" data-col="6" data-type="num">Finale Pos</th>
+    </tr></thead><tbody>`;
+    d.allWinners.forEach((w, i) => {
+      const usedHtml  = w.usedTicket ? `<span class="badge-yes">✅ Yes</span>` : `<span class="badge-no">❌ No</span>`;
+      const crossNote = w.isCrossTicket ? ` <span style="font-size:.7rem;color:var(--muted)">(${esc(w.finaleLabel)} Finale)</span>` : '';
+      const pos       = w.usedTicket && w.finalePosition ? medal(w.finalePosition)+' #'+w.finalePosition+crossNote : '—';
+      const bg        = w.usedTicket ? 'qualified' : (i%2===0?'row-odd':'row-even');
+      html += `<tr class="${bg}">
+        <td class="ctr">${i+1}</td>
+        <td>${esc(w.player)}</td>
+        <td>${esc(w.date)}</td>
+        <td class="ctr" data-val="${w.source}">${srcBadge(w.source)}</td>
+        <td class="ctr" style="font-size:.8rem;color:var(--muted)">${esc(w.cycleLabel)}</td>
+        <td class="ctr" data-val="${w.usedTicket?1:0}">${usedHtml}</td>
+        <td class="ctr" data-val="${w.finalePosition||999}">${pos}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+
+    // ── UNUSED TICKETS card ──────────────────────────────────────
+    if (d.unused && d.unused.length > 0) {
       html += `<div class="card">`;
-      html += `<div class="card-head">Cycle: ${esc(cycle.label)}  →  Finale: ${esc(cycle.finaleLabel)}`;
-      html += `<span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${cycle.wins.length} tickets · ${cycle.usedCount} used</span></div>`;
-      html += `<div class="tbl-wrap"><table id="${tid}">`;
-      html += `<thead><tr>
+      html += `<div class="card-head">⏳ Outstanding Tickets — Not Yet Used <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${d.unused.length} outstanding</span></div>`;
+      html += `<div class="tbl-wrap"><table id="tbl-tw-unused"><thead><tr>
         <th class="ctr" style="width:36px">#</th>
         <th class="sortable" data-col="1">Player</th>
         <th class="sortable" data-col="2">Date Won</th>
         <th class="sortable ctr" data-col="3">Source</th>
-        <th class="sortable ctr" data-col="4">Used Ticket?</th>
-        <th class="sortable ctr" data-col="5" data-type="num">Finale Pos</th>
+        <th class="sortable ctr" data-col="4">Ticket Cycle</th>
       </tr></thead><tbody>`;
-      cycle.wins.forEach((w, i) => {
-        const used     = w.usedTicket;
-        const srcBadge = w.source==='freeroll'
-          ? `<span class="badge-fr">🎁 Freeroll</span>`
-          : w.source==='founding'
-          ? `<span class="badge-founding">🎀 Contributor</span>`
-          : `<span class="badge-sat">🛰 Satellite</span>`;
-        const usedHtml = used
-          ? `<span class="badge-yes">✅ Yes</span>`
-          : `<span class="badge-no">❌ No</span>`;
-        const isCross  = used && w.finaleCycle && w.finaleCycle !== cycle.cycle;
-        const crossNote = isCross ? ` <span style="font-size:.72rem;color:var(--muted)">(${esc((parseCycle(w.finaleCycle)||{}).finaleLabel || w.finaleCycle)} Finale)</span>` : '';
-        const pos = used && w.finalePosition ? medal(w.finalePosition)+' #'+w.finalePosition + crossNote : '—';
-        const bg  = used ? 'qualified' : (i%2===0?'row-odd':'row-even');
-        html += `<tr class="${bg}">
+      d.unused.forEach((w, i) => {
+        html += `<tr class="${i%2===0?'row-odd':'row-even'}">
           <td class="ctr">${i+1}</td>
           <td>${esc(w.player)}</td>
           <td>${esc(w.date)}</td>
-          <td class="ctr" data-val="${w.source}">${srcBadge}</td>
-          <td class="ctr" data-val="${used?1:0}">${usedHtml}</td>
-          <td class="ctr" data-val="${w.finalePosition||999}">${pos}</td>
+          <td class="ctr" data-val="${w.source}">${srcBadge(w.source)}</td>
+          <td class="ctr" style="font-size:.8rem;color:var(--muted)">${esc(w.cycleLabel)}</td>
         </tr>`;
       });
-      html += `</tbody></table></div>`;
-      html += `<div class="cycle-summary">${cycle.usedCount} of ${cycle.wins.length} ticket winner${cycle.wins.length!==1?'s':''} played the finale</div>`;
-      html += `</div>`;
-    });
+      html += `</tbody></table></div></div>`;
+    }
+
+    // ── PER-FINALE cards ─────────────────────────────────────────
+    if (d.finales && d.finales.length > 0) {
+      html += `<div class="tw-section-head">📅 Monthly Finale Results</div>`;
+      d.finales.forEach(f => {
+        const tid = `tbl-tw-f-${f.cycle}`;
+        html += `<div class="card">`;
+        html += `<div class="card-head">🏆 ${esc(f.finaleLabel)} Monthly Finale <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${f.players.length} ticket holder${f.players.length!==1?'s':''} attended</span></div>`;
+        html += `<div class="tbl-wrap"><table id="${tid}"><thead><tr>
+          <th class="ctr sortable" data-col="1" data-type="num" style="width:56px">Finish</th>
+          <th class="sortable" data-col="2">Player</th>
+          <th class="sortable ctr" data-col="3">Ticket Source</th>
+          <th class="sortable ctr" data-col="4">Ticket Date</th>
+          <th class="sortable ctr" data-col="5">Ticket Cycle</th>
+        </tr></thead><tbody>`;
+        f.players.forEach((p, i) => {
+          const cycleCell = p.isCrossTicket
+            ? `<span style="color:var(--gold);font-size:.78rem">${esc(p.ticketCycleLabel)} <span style="opacity:.6;font-size:.7rem">(cross-cycle)</span></span>`
+            : `<span style="font-size:.8rem;color:var(--muted)">${esc(p.ticketCycleLabel)}</span>`;
+          html += `<tr class="${i%2===0?'row-odd':'row-even'}">
+            <td class="ctr" data-val="${p.position}">${medal(p.position)} #${p.position}</td>
+            <td>${esc(p.player)}</td>
+            <td class="ctr" data-val="${p.ticketSource}">${srcBadge(p.ticketSource)}</td>
+            <td class="ctr" style="font-size:.85rem">${esc(p.ticketDate)}</td>
+            <td class="ctr">${cycleCell}</td>
+          </tr>`;
+        });
+        html += `</tbody></table></div></div>`;
+      });
+    }
 
     el.innerHTML = html;
-    d.cycles.forEach(c => makeSortable(`tbl-tw-${c.cycle}`));
+    makeSortable('tbl-tw-all');
+    if (d.unused && d.unused.length > 0) makeSortable('tbl-tw-unused');
+    if (d.finales) d.finales.forEach(f => makeSortable(`tbl-tw-f-${f.cycle}`));
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
 }
 
