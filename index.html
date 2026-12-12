@@ -1483,92 +1483,87 @@ function copyForumPost() {
 }
 
 function buildMSHForumPost(game) {
-  const lobbyUrl = 'https://www.casino.org/replaypoker/tournaments/' + game.tid;
-  const isMon    = game.type === 'monthly';
-  const isFr     = game.type === 'freeroll';
-  const imgUrl   = isMon ? MON_IMG : SAT_IMG;
-  const tickets  = game.entries.filter(e => e.isTicket);
-  const chips    = game.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
-  const lines    = [];
+  const lobbyUrl  = 'https://www.casino.org/replaypoker/tournaments/' + game.tid;
+  const mainLobby = 'https://www.casino.org/replaypoker/lobby';
+  const webAppUrl = 'https://rainsplace.github.io/MSHighroller/';
+  const isMon     = game.type === 'monthly';
+  const imgUrl    = isMon ? MON_IMG : SAT_IMG;
+  const tickets   = game.entries.filter(e => e.isTicket);
+  const chipPrizes = game.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
+  const medals    = ['🥇','🥈','🥉'];
+  const lines     = [];
 
-  if (isMon) {
-    lines.push('# 🏆 Monthly Superstars Highroller — Finale: ' + game.finaleLabel);
-    lines.push('');
-    lines.push('📅 ' + game.date + '  |  👥 ' + game.numPlayers + ' players entered');
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    lines.push('![](' + imgUrl + ')');
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    const champ = game.entries[0];
-    if (champ) {
-      lines.push('## 🏆 Champion');
-      lines.push('');
-      lines.push('🥇 **' + champ.player + '** wins the Monthly Highroller Finale!');
-      if (champ.prize && champ.prize !== '0') lines.push('**Prize:** ' + champ.prize);
-      lines.push('');
-      lines.push('---');
-      lines.push('');
-    }
-    lines.push('## 🏅 Final Results');
-    lines.push('');
-    lines.push('| Place | Player | Prize | Points |');
-    lines.push('|:---:|:---|:---:|---:|');
-    game.entries.forEach(e => {
-      const posLabel = e.position===1?'🥇 1st':e.position===2?'🥈 2nd':e.position===3?'🥉 3rd':'#'+e.position;
-      const prz      = e.isTicket ? '🎫 Ticket' : (e.prize && e.prize !== '0' ? e.prize : '—');
-      lines.push('| ' + posLabel + ' | ' + e.player + ' | ' + prz + ' | ' + e.points + ' |');
-    });
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    lines.push('Congratulations to all finalists! 🎉 See you at the next satellite cycle!');
-    lines.push('');
-    lines.push('[🎰 View Game Lobby](' + lobbyUrl + ')');
+  // "Dec 11, 2026 9:00 PM ET" → "Dec 11, 2026"
+  const dateShort = game.date.split(' ').slice(0, 3).join(' ');
 
-  } else {
-    const typeLabel = isFr ? 'Freeroll' : 'Satellite';
-    const typeIcon  = isFr ? '🎁' : '🛰';
-    lines.push('# ' + typeIcon + ' Monthly Superstars Highroller ' + typeLabel + ' — ' + game.cycleLabel + ' Cycle');
-    lines.push('');
-    lines.push('📅 ' + game.date + '  |  👥 ' + game.numPlayers + ' players entered  |  Finale: ' + game.finaleLabel);
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    lines.push('![](' + imgUrl + ')');
-    lines.push('');
-    lines.push('---');
-    lines.push('');
-    if (tickets.length > 0) {
-      lines.push('## 🥇 Ticket Winners — Equal 1st Place');
-      lines.push('');
-      lines.push('All ticket holders earn an equal 1st place finish and a 25,000,000 chip satellite ticket to the Monthly Finale!');
-      lines.push('');
-      lines.push('| Player | Prize |');
-      lines.push('|:---|:---:|');
-      tickets.forEach(t => lines.push('| **' + t.player + '** | 🎫 25M Ticket |'));
-      lines.push('');
-    }
-    if (chips.length > 0) {
-      lines.push('## 💰 Chip Prizes');
-      lines.push('');
-      lines.push('| Place | Player | Prize |');
-      lines.push('|:---:|:---|---:|');
-      chips.forEach(c => lines.push('| #' + c.position + ' | ' + c.player + ' | 💰 ' + c.prize + ' |'));
-      lines.push('');
-    }
-    lines.push('---');
-    lines.push('');
-    if (tickets.length > 0) {
-      lines.push('🏆 Good luck to all ' + tickets.length + ' ticket holder' + (tickets.length>1?'s':'') + ' at the ' + game.finaleLabel + ' Monthly Finale!');
-    } else {
-      lines.push('See you at the ' + game.finaleLabel + ' Monthly Finale!');
-    }
-    lines.push('');
-    lines.push('[🎰 View Game Lobby](' + lobbyUrl + ')');
+  function ord(n) {
+    const v = n % 100;
+    if (v >= 11 && v <= 13) return n + 'th';
+    switch (n % 10) { case 1: return n+'st'; case 2: return n+'nd'; case 3: return n+'rd'; }
+    return n + 'th';
   }
+
+  // ── Header ──────────────────────────────────────────────────────
+  lines.push('#### REPLAY POKER | TOURNAMENT RESULTS');
+  lines.push('');
+  lines.push('## ' + game.name + ' · ' + dateShort);
+  lines.push('');
+  lines.push('![' + game.name + '](' + imgUrl + ')');
+  lines.push('');
+  lines.push('---');
+  lines.push('');
+
+  // ── Ticket Winners (satellites only) ────────────────────────────
+  if (!isMon && tickets.length > 0) {
+    lines.push('## 🎟 Ticket Winners');
+    lines.push('');
+    tickets.forEach(t => lines.push('**' + t.player + '** — 25M Monthly Superstar Highroller Ticket'));
+    lines.push('');
+    lines.push('---');
+    lines.push('');
+  }
+
+  // ── In the Money ────────────────────────────────────────────────
+  lines.push('#### In the Money');
+  lines.push('');
+  if (!isMon) {
+    // All ticket holders share equal 1st; medals assigned sequentially
+    tickets.forEach((t, i) => {
+      const med = i < 3 ? medals[i] + ' ' : '';
+      lines.push(med + '**1st** — **' + t.player + '** — 25M Monthly Superstar Highroller Ticket');
+    });
+    chipPrizes.forEach(c => {
+      lines.push('**' + ord(c.position) + '** — **' + c.player + '** — ' + c.prize + ' chips');
+    });
+  } else {
+    game.entries.forEach(e => {
+      const med   = e.position <= 3 ? medals[e.position - 1] + ' ' : '';
+      const prize = e.isTicket ? '🎫 Ticket' : (e.prize && e.prize !== '0' ? e.prize + ' chips' : '—');
+      lines.push(med + '**' + ord(e.position) + '** — **' + e.player + '** — ' + prize);
+    });
+  }
+  lines.push('');
+  lines.push('---');
+  lines.push('');
+
+  // ── Final Table ─────────────────────────────────────────────────
+  lines.push('#### 🔥 Final Table');
+  lines.push('');
+  lines.push(game.entries.map(e => '@' + e.player).join('  ·  '));
+  lines.push('');
+  lines.push('---');
+  lines.push('');
+
+  // ── Links ───────────────────────────────────────────────────────
+  lines.push('#### Links');
+  lines.push('');
+  lines.push('**[View Full Results](' + lobbyUrl + ')**');
+  lines.push('[Visit Main Lobby](' + mainLobby + ')');
+  lines.push('[Superstar Highroller WebApp](' + webAppUrl + ')');
+  lines.push('');
+  lines.push('---');
+  lines.push('');
+  lines.push('*Congratulations to all participants! 🏆*');
 
   return lines.join('\n');
 }
