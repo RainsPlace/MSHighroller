@@ -1549,7 +1549,7 @@ function buildMSHForumPost(game) {
   // ── Final Table ─────────────────────────────────────────────────
   lines.push('#### 🔥 Final Table');
   lines.push('');
-  lines.push(game.entries.map(e => '@' + e.player).join('  ·  '));
+  lines.push(game.entries.slice(0, 9).map(e => '@' + e.player).join('  ·  '));
   lines.push('');
   lines.push('---');
   lines.push('');
