@@ -389,15 +389,15 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     </div>
 
     <div class="nav-section">Rankings</div>
-    <button class="nav-item active" data-page="latestresults">🎯 Latest Results</button>
-    <button class="nav-item" data-page="leaderboard">🏆 Leaderboard</button>
-    <button class="nav-item" data-page="alltimestats">📡 Satellite Stats</button>
+    <button class="nav-item" data-page="leaderboard">🏆 Sat. Leaderboard</button>
+    <button class="nav-item" data-page="highrollerlb">🥇 Highroller LB</button>
 
     <div class="nav-section">Results</div>
-    <button class="nav-item" data-page="halloffame">🏅 Hall of Fame</button>
-    <button class="nav-item" data-page="ticketwinners">🎫 Ticket Winners</button>
+    <button class="nav-item active" data-page="satresults">🛰 Satellite Results</button>
+    <button class="nav-item" data-page="halloffame">🏅 Highroller Results</button>
 
     <div class="nav-section">Info</div>
+    <button class="nav-item" data-page="ticketwinners">🎫 Ticket Winners</button>
     <button class="nav-item" data-page="schedule">📅 Schedule</button>
     <button class="nav-item" data-page="forumpost">📝 Forum Post</button>
 
@@ -414,14 +414,14 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
   <!-- ── MAIN CONTENT ──────────────────────────────────── -->
   <main class="main-content">
 
-    <div id="page-latestresults" class="page active"><div class="loading">Loading latest results…</div></div>
-    <div id="page-leaderboard" class="page"><div class="loading">Loading leaderboard…</div></div>
-    <div id="page-halloffame"  class="page"><div class="loading">Loading Hall of Fame…</div></div>
-    <div id="page-alltimestats" class="page"><div class="loading">Loading stats…</div></div>
+    <div id="page-satresults"    class="page active"><div class="loading">Loading results…</div></div>
+    <div id="page-leaderboard"  class="page"><div class="loading">Loading leaderboard…</div></div>
+    <div id="page-highrollerlb" class="page"><div class="loading">Loading highroller leaderboard…</div></div>
+    <div id="page-halloffame"   class="page"><div class="loading">Loading highroller results…</div></div>
     <div id="page-ticketwinners" class="page"><div class="loading">Loading ticket winners…</div></div>
-    <div id="page-schedule"    class="page"><div class="loading">Loading schedule…</div></div>
-    <div id="page-leagues"     class="page"></div>
-    <div id="page-forumpost"  class="page"><div class="loading">Loading…</div></div>
+    <div id="page-schedule"     class="page"><div class="loading">Loading schedule…</div></div>
+    <div id="page-forumpost"    class="page"><div class="loading">Loading…</div></div>
+    <div id="page-leagues"      class="page"></div>
 
   </main>
 </div>
@@ -431,19 +431,19 @@ const GAS_API = 'https://script.google.com/macros/s/AKfycbywolzuh9E97lLsPB3Xv9t9
 const SAT_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/SATELLITEHR25M.jpg';
 const MON_IMG = 'https://raw.githubusercontent.com/RainsPlace/ImageSpace/main/Monthly%20Superstar%20Highroller.png';
 
-const PAGES = ['latestresults','leaderboard','halloffame','alltimestats','ticketwinners','schedule','forumpost','leagues'];
+const PAGES = ['satresults','leaderboard','highrollerlb','halloffame','ticketwinners','schedule','forumpost','leagues'];
 const PAGE_LABELS = {
-  latestresults:'🎯 Latest Results',
-  leaderboard:  '🏆 Leaderboard',
-  halloffame:   '🏅 Hall of Fame',
-  alltimestats: '📡 Satellite Stats',
+  satresults:   '🛰 Satellite Results',
+  leaderboard:  '🏆 Sat. Leaderboard',
+  highrollerlb: '🥇 Highroller LB',
+  halloffame:   '🏅 Highroller Results',
   ticketwinners:'🎫 Ticket Winners',
   schedule:     '📅 Schedule',
   forumpost:    '📝 Forum Post',
   leagues:      '🗺 My Private Leagues'
 };
 const loaded = {};
-let activePage = 'latestresults';
+let activePage = 'satresults';
 
 // ── NAV ────────────────────────────────────────────────────────
 document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
@@ -454,7 +454,7 @@ document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
 const mobileNav = document.getElementById('mobileNav');
 PAGES.forEach(p => {
   const b = document.createElement('button');
-  b.className = 'mob-btn' + (p === 'latestresults' ? ' active' : '');
+  b.className = 'mob-btn' + (p === 'satresults' ? ' active' : '');
   b.dataset.page = p;
   b.textContent = PAGE_LABELS[p];
   b.addEventListener('click', () => switchPage(p));
@@ -582,10 +582,10 @@ function sortTable(tbl, th) {
 
 // ── PAGE ROUTER ────────────────────────────────────────────────
 function loadPage(page) {
-  if      (page==='latestresults') loadLatestResults();
+  if      (page==='satresults')    loadSatResults();
   else if (page==='leaderboard')   loadLeaderboard();
+  else if (page==='highrollerlb')  loadHighrollerLb();
   else if (page==='halloffame')    loadHallOfFame();
-  else if (page==='alltimestats')  loadAllTimeStats();
   else if (page==='ticketwinners') loadTicketWinners();
   else if (page==='schedule')      loadSchedule();
   else if (page==='forumpost')     loadForumPost();
@@ -635,6 +635,18 @@ function renderLbCycle(cycle) {
 
 function showLbCycle(cycleKey) {
   if (!_lbData) return;
+  document.querySelectorAll('.cycle-pill[data-cycle]').forEach(p => {
+    p.classList.toggle('current', p.dataset.cycle === cycleKey);
+  });
+  if (cycleKey === 'allstats') {
+    const content = document.getElementById('lb-cycle-content');
+    content.innerHTML = '<div class="loading">Loading all-time satellite stats…</div>';
+    api('alltimestats').then(d => {
+      content.innerHTML = renderAllTimeStatsHtml(d);
+      makeSortable('tbl-ats');
+    }).catch(e => { content.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+    return;
+  }
   let html;
   if (cycleKey === 'alltime') {
     html = renderLbAllTime(_lbData.cycles);
@@ -644,9 +656,6 @@ function showLbCycle(cycleKey) {
   }
   document.getElementById('lb-cycle-content').innerHTML = html;
   makeSortable(cycleKey === 'alltime' ? 'tbl-lb-alltime' : 'tbl-lb-active');
-  document.querySelectorAll('.cycle-pill[data-cycle]').forEach(p => {
-    p.classList.toggle('current', p.dataset.cycle === cycleKey);
-  });
 }
 
 function renderLbAllTime(cycles) {
@@ -708,7 +717,8 @@ function loadLeaderboard() {
     // Pills in chronological order (oldest left → newest right), plus All Time at end
     const pills = d.cycles.slice().reverse().map(c =>
       `<button class="cycle-pill${c.isCurrent?' current':''}" data-cycle="${c.cycle}" onclick="showLbCycle('${c.cycle}')">${esc(c.label)}</button>`
-    ).join('') + `<button class="cycle-pill" data-cycle="alltime" onclick="showLbCycle('alltime')">⭐ All Time</button>`;
+    ).join('') + `<button class="cycle-pill" data-cycle="alltime" onclick="showLbCycle('alltime')">⭐ All Time</button>`
+             + `<button class="cycle-pill" data-cycle="allstats" onclick="showLbCycle('allstats')">📊 All-Time Stats</button>`;
 
     let html = `<div class="hero-banner">
       <div class="hero-title">Superstar Highroller Series</div>
@@ -786,52 +796,120 @@ function showHofCycle(cycle) {
   });
 }
 
-// ── SAT STATS ──────────────────────────────────────────────────
-function loadAllTimeStats() {
-  const el = document.getElementById('page-alltimestats');
-  api('alltimestats').then(d => {
+// ── HIGHROLLER LEADERBOARD ─────────────────────────────────────
+function loadHighrollerLb() {
+  const el = document.getElementById('page-highrollerlb');
+  api('halloffame').then(d => {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
-    if (!d.players||d.players.length===0) { el.innerHTML = '<div class="no-data">No data yet.</div>'; return; }
+    if (!d.events || d.events.length === 0) {
+      el.innerHTML = '<div class="no-data">No monthly finale results yet.</div>';
+      return;
+    }
 
-    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${SAT_IMG}" style="max-height:90px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
-    html += `<div class="page-head"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
-    html += `<div class="card"><div class="tbl-wrap"><table id="tbl-ats">`;
+    const agg = {};
+    d.events.forEach(ev => {
+      ev.entries.forEach(e => {
+        if (!agg[e.player]) agg[e.player] = { finales: 0, wins: 0, bestPos: 999, points: 0, ticketWins: 0, totalValue: 0 };
+        agg[e.player].finales++;
+        if (e.position === 1) agg[e.player].wins++;
+        agg[e.player].bestPos = Math.min(agg[e.player].bestPos, e.position);
+        agg[e.player].points += e.points || 0;
+        if (e.isTicket) {
+          agg[e.player].ticketWins++;
+          agg[e.player].totalValue += 25000000;
+        } else if (e.prize) {
+          agg[e.player].totalValue += Number(String(e.prize).replace(/,/g, '')) || 0;
+        }
+      });
+    });
+
+    const entries = Object.entries(agg)
+      .map(([player, v]) => ({ player, ...v }))
+      .sort((a, b) => b.points - a.points || b.finales - a.finales);
+
+    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${MON_IMG}" style="max-height:110px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+    html += `<div class="page-head"><h2>🥇 Highroller Leaderboard</h2>`;
+    html += `<div class="ph-sub">${entries.length} players across ${d.events.length} Monthly Finale${d.events.length!==1?'s':''} — click column headers to sort</div></div>`;
+
+    html += `<div class="card"><div class="tbl-wrap"><table id="tbl-hrlb">`;
     html += `<thead><tr>
       <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
       <th class="sortable" data-col="1">Player</th>
-      <th class="sortable num" data-col="2" data-type="num">Points</th>
-      <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
-      <th class="sortable num" data-col="4" data-type="num">Chips Won</th>
-      <th class="sortable ctr" data-col="5" data-type="num">Sats Played</th>
-      <th class="sortable ctr" data-col="6" data-type="num">Monthly Wins</th>
-      <th class="sortable ctr" data-col="7" data-type="num">Finales</th>
-      <th class="sortable ctr" data-col="8" data-type="num">Cycles</th>
+      <th class="sortable ctr" data-col="2" data-type="num">Finales</th>
+      <th class="sortable ctr" data-col="3" data-type="num">Wins</th>
+      <th class="sortable ctr" data-col="4" data-type="num">Best Pos</th>
+      <th class="sortable num" data-col="5" data-type="num">Points</th>
+      <th class="sortable num" data-col="6" data-type="num">Total Value</th>
     </tr></thead><tbody>`;
-    d.players.forEach((p, i) => {
+
+    entries.forEach((e, i) => {
       const r   = i + 1;
-      const cls = r===1 ? 'champion' : p.satTickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
+      const cls = r===1 ? 'champion' : e.wins>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
       const med = r<=3 ? medal(r)+' ' : '';
-      const wins = p.monthlyWins > 0 ? `<span class="badge-ticket">🏆 ${p.monthlyWins}</span>` : '—';
-      const ptsDisplay = (p.satPoints === 0 && p.satPlayed === 0 && p.satTickets > 0)
-        ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
-        : fmtNum(p.satPoints);
-      const chips = p.satChips > 0 ? fmtNum(p.satChips) : '—';
+      const wins = e.wins > 0 ? `<span class="badge-ticket">🏆 ${e.wins}</span>` : '—';
+      const totalVal = e.totalValue > 0 ? fmtNum(e.totalValue) : '—';
       html += `<tr class="${cls}">
         <td class="ctr" data-val="${r}">${med}${r}</td>
-        <td>${esc(p.player)}</td>
-        <td class="num" data-val="${p.satPoints}">${ptsDisplay}</td>
-        <td class="ctr" data-val="${p.satTickets}">${p.satTickets>0?`<span class="badge-ticket">🎫 ${p.satTickets}</span>`:'—'}</td>
-        <td class="num" data-val="${p.satChips||0}">${chips}</td>
-        <td class="ctr" data-val="${p.satPlayed}">${p.satPlayed}</td>
-        <td class="ctr" data-val="${p.monthlyWins}">${wins}</td>
-        <td class="ctr" data-val="${p.monthlyPlayed}">${p.monthlyPlayed||0}</td>
-        <td class="ctr" data-val="${p.cyclesActive}">${p.cyclesActive}</td>
+        <td>${esc(e.player)}</td>
+        <td class="ctr" data-val="${e.finales}">${e.finales}</td>
+        <td class="ctr" data-val="${e.wins}">${wins}</td>
+        <td class="ctr" data-val="${e.bestPos}">${e.bestPos === 999 ? '—' : e.bestPos}</td>
+        <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
+        <td class="num" data-val="${e.totalValue}">${totalVal}</td>
       </tr>`;
     });
-    html += `</tbody></table></div></div>`;
+
+    html += `</tbody></table></div>`;
+    html += `<div class="legend">🏆 = finale wins · Gold rows = finale winner · Total Value: each ticket = 25M chips + chip prizes</div>`;
+    html += `</div>`;
+
     el.innerHTML = html;
-    makeSortable('tbl-ats');
+    makeSortable('tbl-hrlb');
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+// ── SAT STATS (rendered inline in Leaderboard via 📊 pill) ────────
+function renderAllTimeStatsHtml(d) {
+  if (d.error) return `<div class="error">Error: ${esc(d.error)}</div>`;
+  if (!d.players||d.players.length===0) return '<div class="no-data">No data yet.</div>';
+
+  let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${SAT_IMG}" style="max-height:90px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+  html += `<div class="page-head"><h2>📡 All-Time Satellite Stats</h2><div class="ph-sub">${d.players.length} players — click any column header to sort</div></div>`;
+  html += `<div class="card"><div class="tbl-wrap"><table id="tbl-ats">`;
+  html += `<thead><tr>
+    <th class="sortable ctr" data-col="0" data-type="num">Rank</th>
+    <th class="sortable" data-col="1">Player</th>
+    <th class="sortable num" data-col="2" data-type="num">Points</th>
+    <th class="sortable ctr" data-col="3" data-type="num">Tickets</th>
+    <th class="sortable num" data-col="4" data-type="num">Chips Won</th>
+    <th class="sortable ctr" data-col="5" data-type="num">Sats Played</th>
+    <th class="sortable ctr" data-col="6" data-type="num">Monthly Wins</th>
+    <th class="sortable ctr" data-col="7" data-type="num">Finales</th>
+    <th class="sortable ctr" data-col="8" data-type="num">Cycles</th>
+  </tr></thead><tbody>`;
+  d.players.forEach((p, i) => {
+    const r   = i + 1;
+    const cls = r===1 ? 'champion' : p.satTickets>0 ? 'qualified' : (i%2===0?'row-odd':'row-even');
+    const med = r<=3 ? medal(r)+' ' : '';
+    const wins = p.monthlyWins > 0 ? `<span class="badge-ticket">🏆 ${p.monthlyWins}</span>` : '—';
+    const ptsDisplay = (p.satPoints === 0 && p.satPlayed === 0 && p.satTickets > 0)
+      ? `<em style="color:var(--muted);font-size:.82rem">freeroll</em>`
+      : fmtNum(p.satPoints);
+    const chips = p.satChips > 0 ? fmtNum(p.satChips) : '—';
+    html += `<tr class="${cls}">
+      <td class="ctr" data-val="${r}">${med}${r}</td>
+      <td>${esc(p.player)}</td>
+      <td class="num" data-val="${p.satPoints}">${ptsDisplay}</td>
+      <td class="ctr" data-val="${p.satTickets}">${p.satTickets>0?`<span class="badge-ticket">🎫 ${p.satTickets}</span>`:'—'}</td>
+      <td class="num" data-val="${p.satChips||0}">${chips}</td>
+      <td class="ctr" data-val="${p.satPlayed}">${p.satPlayed}</td>
+      <td class="ctr" data-val="${p.monthlyWins}">${wins}</td>
+      <td class="ctr" data-val="${p.monthlyPlayed}">${p.monthlyPlayed||0}</td>
+      <td class="ctr" data-val="${p.cyclesActive}">${p.cyclesActive}</td>
+    </tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+  return html;
 }
 
 // ── TICKET WINNERS ─────────────────────────────────────────────
@@ -1315,114 +1393,140 @@ function loadLeagues() {
 </div>`;
 }
 
-// ── LATEST RESULTS ─────────────────────────────────────────────
-function loadLatestResults() {
-  const el = document.getElementById('page-latestresults');
-  api('latestresults').then(d => {
-    if (d.error || !d.game) {
-      el.innerHTML = '<div class="no-data" style="padding:40px">No game results recorded yet.</div>';
-      return;
+// ── SATELLITE RESULTS ─────────────────────────────────────────
+function renderGameResults(g) {
+  const isMon = g.type === 'monthly';
+  const isFr  = g.type === 'freeroll';
+  const typeLabel = isMon ? '🏆 Monthly Finale' : isFr ? '🎁 Freeroll' : '🛰 Satellite';
+  const typeCls   = isMon ? 'monthly' : isFr ? 'freeroll' : 'satellite';
+  const gameImg   = isMon ? MON_IMG : SAT_IMG;
+
+  let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${gameImg}" style="max-height:110px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
+  html += `<div class="page-head">
+    <div class="ph-sub"><span class="sched-type-badge ${typeCls}">${typeLabel}</span> &nbsp; ${esc(g.name)} &nbsp;·&nbsp; ${esc(g.date)}</div>
+  </div>`;
+
+  html += `<div class="lr-info-pills">
+    <span class="lr-pill"><strong>${g.numPlayers}</strong> players entered</span>
+    <span class="lr-pill"><strong>${g.entries.length}</strong> in the money</span>
+    <span class="lr-pill">Cycle: <strong>${esc(g.cycleLabel)}</strong></span>
+    <span class="lr-pill">Finale: <strong>${esc(g.finaleLabel)}</strong></span>
+  </div>`;
+
+  const tickets = g.entries.filter(e => e.isTicket);
+  const chips   = g.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
+  const podiumLabel = isMon ? '🏆 Podium' : (tickets.length > 0 ? '🎫 Ticket Winners' : '🏆 Results');
+
+  html += `<div class="card"><div class="card-head">${podiumLabel}</div>`;
+
+  if (isMon) {
+    const pe = g.entries.slice(0, 3);
+    function podiumSlot(entry, dr) {
+      const med = dr===1?'🥇':dr===2?'🥈':'🥉';
+      const prz = entry.isTicket ? `<span class="badge-ticket">🎫 Ticket</span>`
+        : (entry.prize && entry.prize!=='0' ? `<span style="color:var(--green);font-size:.78rem">💰 ${esc(entry.prize)}</span>` : '');
+      return `<div class="podium-col"><div class="podium-box rank${dr}"><div class="podium-medal">${med}</div><div class="podium-name">${esc(entry.player)}</div><div class="podium-badge">${prz}</div></div><div class="podium-step rank${dr}">#${entry.position}</div></div>`;
     }
-    const g = d.game;
-    const isMon = g.type === 'monthly';
-    const isFr  = g.type === 'freeroll';
-    const typeLabel = isMon ? '🏆 Monthly Finale' : isFr ? '🎁 Freeroll' : '🛰 Satellite';
-    const typeCls   = isMon ? 'monthly' : isFr ? 'freeroll' : 'satellite';
-
-    const gameImg = isMon ? MON_IMG : SAT_IMG;
-    let html = `<div style="text-align:center;padding:12px 0 4px"><img src="${gameImg}" style="max-height:110px;width:auto;max-width:100%;border-radius:8px;display:inline-block"></div>`;
-    html += `<div class="page-head">
-      <h2>🎯 Latest Game Results</h2>
-      <div class="ph-sub"><span class="sched-type-badge ${typeCls}">${typeLabel}</span> &nbsp; ${esc(g.name)} &nbsp;·&nbsp; ${esc(g.date)}</div>
-    </div>`;
-
-    // Info pills
-    html += `<div class="lr-info-pills">
-      <span class="lr-pill"><strong>${g.numPlayers}</strong> players entered</span>
-      <span class="lr-pill"><strong>${g.entries.length}</strong> in the money</span>
-      <span class="lr-pill">Cycle: <strong>${esc(g.cycleLabel)}</strong></span>
-      <span class="lr-pill">Finale: <strong>${esc(g.finaleLabel)}</strong></span>
-    </div>`;
-
-    const tickets = g.entries.filter(e => e.isTicket);
-    const chips   = g.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
-    const podiumLabel = isMon ? '🏆 Podium' : (tickets.length > 0 ? '🎫 Ticket Winners' : '🏆 Results');
-
-    html += `<div class="card"><div class="card-head">${podiumLabel}</div>`;
-
-    if (isMon) {
-      // Monthly finale — traditional 1st / 2nd / 3rd staircase
-      const pe = g.entries.slice(0, 3);
-      function podiumSlot(entry, dr) {
-        const med = dr===1?'🥇':dr===2?'🥈':'🥉';
-        const prz = entry.isTicket ? `<span class="badge-ticket">🎫 Ticket</span>`
-          : (entry.prize && entry.prize!=='0' ? `<span style="color:var(--green);font-size:.78rem">💰 ${esc(entry.prize)}</span>` : '');
-        return `<div class="podium-col"><div class="podium-box rank${dr}"><div class="podium-medal">${med}</div><div class="podium-name">${esc(entry.player)}</div><div class="podium-badge">${prz}</div></div><div class="podium-step rank${dr}">#${entry.position}</div></div>`;
-      }
-      html += `<div class="podium-stage">`;
-      if (pe.length>=3){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1)+podiumSlot(pe[2],3); }
-      else if (pe.length===2){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1); }
-      else if (pe.length===1){ html+=podiumSlot(pe[0],1); }
-      html += `</div>`;
-
-    } else {
-      // Satellite / freeroll — all ticket holders are equal 1st place, same-height boxes
-      if (tickets.length > 0) {
-        html += `<div class="podium-winners-grid">`;
-        tickets.forEach(t => {
-          html += `<div class="podium-winner-box">
-            <div class="podium-medal">🥇</div>
-            <div class="podium-name">${esc(t.player)}</div>
-            <div class="podium-badge"><span class="badge-ticket">🎫 Ticket</span></div>
-          </div>`;
-        });
-        html += `</div>`;
-        html += `<div class="podium-platform">🥇 1st Place — Ticket Winner${tickets.length>1?'s':''}</div>`;
-      }
-      chips.forEach(c => {
-        html += `<div class="chip-winner-box">
-          <div class="chip-winner-label">💰 Chip Prize — Position #${c.position}</div>
-          <div class="chip-winner-player">${esc(c.player)}</div>
-          <div class="chip-winner-prize">${esc(c.prize)}</div>
+    html += `<div class="podium-stage">`;
+    if (pe.length>=3){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1)+podiumSlot(pe[2],3); }
+    else if (pe.length===2){ html+=podiumSlot(pe[1],2)+podiumSlot(pe[0],1); }
+    else if (pe.length===1){ html+=podiumSlot(pe[0],1); }
+    html += `</div>`;
+  } else {
+    if (tickets.length > 0) {
+      html += `<div class="podium-winners-grid">`;
+      tickets.forEach(t => {
+        html += `<div class="podium-winner-box">
+          <div class="podium-medal">🥇</div>
+          <div class="podium-name">${esc(t.player)}</div>
+          <div class="podium-badge"><span class="badge-ticket">🎫 Ticket</span></div>
         </div>`;
       });
+      html += `</div>`;
+      html += `<div class="podium-platform">🥇 1st Place — Ticket Winner${tickets.length>1?'s':''}</div>`;
+    }
+    chips.forEach(c => {
+      html += `<div class="chip-winner-box">
+        <div class="chip-winner-label">💰 Chip Prize — Position #${c.position}</div>
+        <div class="chip-winner-player">${esc(c.player)}</div>
+        <div class="chip-winner-prize">${esc(c.prize)}</div>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  if (g.entries.length > 0) {
+    html += `<div class="card" style="margin-top:14px">`;
+    html += `<div class="card-head">📋 Full Results — ${g.entries.length} In The Money</div>`;
+    html += `<div class="tbl-wrap"><table id="tbl-latest">`;
+    html += `<thead><tr>
+      <th class="sortable ctr" data-col="0" data-type="num" style="width:46px">Pos</th>
+      <th class="sortable" data-col="1">Player</th>
+      <th data-col="2">Prize</th>
+      <th class="sortable num" data-col="3" data-type="num">Points</th>
+    </tr></thead><tbody>`;
+    g.entries.forEach((e, i) => {
+      const cls = e.isTicket ? 'qualified' : (i%2===0?'row-odd':'row-even');
+      const med = e.position <= 3 ? medal(e.position) + ' ' : '';
+      const prz = e.isTicket
+        ? `<span class="badge-ticket">🎫 Ticket</span>`
+        : (e.prize && e.prize !== '0' ? `<span style="color:var(--green)">💰 ${esc(e.prize)}</span>` : '—');
+      html += `<tr class="${cls}">
+        <td class="ctr" data-val="${e.position}">${med}${e.position}</td>
+        <td>${esc(e.player)}</td>
+        <td>${prz}</td>
+        <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div></div>`;
+  }
+  return html;
+}
+
+function loadSatResultsForTid(tid) {
+  const el = document.getElementById('sr-results');
+  if (!el) return;
+  el.innerHTML = '<div class="loading">Loading results…</div>';
+  api('latestresults', { tid }).then(d => {
+    if (!d.game) { el.innerHTML = '<div class="no-data">No results for this game.</div>'; return; }
+    el.innerHTML = renderGameResults(d.game);
+    makeSortable('tbl-latest');
+    const sub = document.getElementById('cycleSub');
+    if (sub && sub.textContent === 'Loading...') sub.textContent = d.game.cycleLabel + '  →  Finale: ' + d.game.finaleLabel;
+  }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
+}
+
+function loadSatResults() {
+  const el = document.getElementById('page-satresults');
+  el.innerHTML = '<div class="loading">Loading game list…</div>';
+  api('gamelist').then(d => {
+    if (d.error || !d.games || d.games.length === 0) {
+      el.innerHTML = '<div class="no-data">No games recorded yet.</div>';
+      return;
+    }
+    const games = d.games.filter(g => g.type !== 'monthly');
+    if (games.length === 0) {
+      el.innerHTML = '<div class="no-data">No satellite games recorded yet.</div>';
+      return;
     }
 
-    html += `</div>`; // close podium card
-
-    // Full results table
-    if (g.entries.length > 0) {
-      html += `<div class="card" style="margin-top:14px">`;
-      html += `<div class="card-head">📋 Full Results — ${g.entries.length} In The Money</div>`;
-      html += `<div class="tbl-wrap"><table id="tbl-latest">`;
-      html += `<thead><tr>
-        <th class="sortable ctr" data-col="0" data-type="num" style="width:46px">Pos</th>
-        <th class="sortable" data-col="1">Player</th>
-        <th data-col="2">Prize</th>
-        <th class="sortable num" data-col="3" data-type="num">Points</th>
-      </tr></thead><tbody>`;
-      g.entries.forEach((e, i) => {
-        const cls = e.isTicket ? 'qualified' : (i%2===0?'row-odd':'row-even');
-        const med = e.position <= 3 ? medal(e.position) + ' ' : '';
-        const prz = e.isTicket
-          ? `<span class="badge-ticket">🎫 Ticket</span>`
-          : (e.prize && e.prize !== '0' ? `<span style="color:var(--green)">💰 ${esc(e.prize)}</span>` : '—');
-        html += `<tr class="${cls}">
-          <td class="ctr" data-val="${e.position}">${med}${e.position}</td>
-          <td>${esc(e.player)}</td>
-          <td>${prz}</td>
-          <td class="num" data-val="${e.points}">${fmtNum(e.points)}</td>
-        </tr>`;
-      });
-      html += `</tbody></table></div></div>`;
-    }
+    let html = `<div class="page-head"><h2>🛰 Satellite Results</h2>`;
+    html += `<div class="ph-sub">${games.length} satellite game${games.length!==1?'s':''} recorded — select to view results.</div></div>`;
+    html += `<div class="card"><div class="card-head">📋 Select Game</div><div style="padding:14px">`;
+    html += `<div class="fp-select-row"><label class="fp-label" for="sr-game-select">Game:</label>`;
+    html += `<select class="fp-select" id="sr-game-select">`;
+    games.forEach(g => {
+      const icon = g.type === 'freeroll' ? '🎁' : '🛰';
+      html += `<option value="${esc(g.tid)}">${icon} ${esc(g.date)} — ${esc(g.name)}</option>`;
+    });
+    html += `</select></div></div></div>`;
+    html += `<div id="sr-results"></div>`;
 
     el.innerHTML = html;
-    makeSortable('tbl-latest');
-    if (g.cycleLabel) {
-      const sub = document.getElementById('cycleSub');
-      if (sub && sub.textContent === 'Loading...') sub.textContent = g.cycleLabel + '  →  Finale: ' + g.finaleLabel;
-    }
+    document.getElementById('sr-game-select').addEventListener('change', function() {
+      loadSatResultsForTid(this.value);
+    });
+    loadSatResultsForTid(games[0].tid);
   }).catch(e => { el.innerHTML = `<div class="error">${esc(e.message)}</div>`; });
 }
 
@@ -1593,8 +1697,8 @@ fetch(GAS_API + '?action=ping').then(r => r.json()).then(d => {
   if (el && d.pageViews !== undefined) el.textContent = '👁 ' + d.pageViews.toLocaleString() + ' visits';
 }).catch(() => {});
 
-loaded['latestresults'] = true;
-loadPage('latestresults');
+loaded['satresults'] = true;
+loadPage('satresults');
 </script>
 </body>
 </html>
