@@ -418,7 +418,7 @@ tr.champion td:first-child{border-left:3px solid var(--gold2)}
     <div id="page-leaderboard"  class="page"><div class="loading">Loading leaderboard…</div></div>
     <div id="page-highrollerlb" class="page"><div class="loading">Loading highroller leaderboard…</div></div>
     <div id="page-halloffame"   class="page"><div class="loading">Loading highroller results…</div></div>
-    <div id="page-ticketwinners" class="page"><div class="loading">Loading ticket winners…</div></div>
+    <div id="page-ticketwinners" class="page"><div class="loading">Loading ticket tracker…</div></div>
     <div id="page-schedule"     class="page"><div class="loading">Loading schedule…</div></div>
     <div id="page-forumpost"    class="page"><div class="loading">Loading…</div></div>
     <div id="page-leagues"      class="page"></div>
@@ -437,7 +437,7 @@ const PAGE_LABELS = {
   leaderboard:  '🏆 Sat. Leaderboard',
   highrollerlb: '🥇 Highroller LB',
   halloffame:   '🏅 Highroller Results',
-  ticketwinners:'🎫 Ticket Winners',
+  ticketwinners:'🎫 Ticket Tracker',
   schedule:     '📅 Schedule',
   forumpost:    '📝 Forum Post',
   leagues:      '🗺 My Private Leagues'
@@ -917,9 +917,9 @@ function loadTicketWinners() {
   const el = document.getElementById('page-ticketwinners');
   api('ticketwinners').then(d => {
     if (d.error) { el.innerHTML = `<div class="error">Error: ${esc(d.error)}</div>`; return; }
-    if (!d.allWinners || d.allWinners.length === 0) { el.innerHTML = '<div class="no-data">No ticket winners yet.</div>'; return; }
+    if (!d.allWinners || d.allWinners.length === 0) { el.innerHTML = '<div class="no-data">No ticket data yet.</div>'; return; }
 
-    let html = `<div class="page-head"><h2>🎫 Ticket Winners</h2>`;
+    let html = `<div class="page-head"><h2>🎫 Ticket Tracker</h2>`;
     html += `<div class="ph-sub">${d.totalWins} ticket${d.totalWins!==1?'s':''} awarded — ${d.totalUsed} used in Monthly Finales</div></div>`;
 
     // ── CURRENT CYCLE card ───────────────────────────────────────
@@ -949,7 +949,7 @@ function loadTicketWinners() {
 
     // ── ALL TICKET WINNERS card ──────────────────────────────────
     html += `<div class="card">`;
-    html += `<div class="card-head">🎫 All Ticket Winners <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${d.totalWins} total · ${d.totalUsed} used</span></div>`;
+    html += `<div class="card-head">🎫 All Tickets <span style="margin-left:auto;font-size:.8rem;font-weight:400;color:var(--muted)">${d.totalWins} total · ${d.totalUsed} used</span></div>`;
     html += `<div class="tbl-wrap"><table id="tbl-tw-all"><thead><tr>
       <th class="ctr" style="width:36px">#</th>
       <th class="sortable" data-col="1">Player</th>
