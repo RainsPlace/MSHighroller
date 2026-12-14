@@ -1406,15 +1406,16 @@ function renderGameResults(g) {
     <div class="ph-sub"><span class="sched-type-badge ${typeCls}">${typeLabel}</span> &nbsp; ${esc(g.name)} &nbsp;·&nbsp; ${esc(g.date)}</div>
   </div>`;
 
+  const tickets  = g.entries.filter(e => e.isTicket);
+  const chips    = g.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
+  const itmCount = tickets.length + chips.length;
+
   html += `<div class="lr-info-pills">
     <span class="lr-pill"><strong>${g.numPlayers}</strong> players entered</span>
-    <span class="lr-pill"><strong>${g.entries.length}</strong> in the money</span>
+    <span class="lr-pill"><strong>${itmCount}</strong> in the money</span>
     <span class="lr-pill">Cycle: <strong>${esc(g.cycleLabel)}</strong></span>
     <span class="lr-pill">Finale: <strong>${esc(g.finaleLabel)}</strong></span>
   </div>`;
-
-  const tickets = g.entries.filter(e => e.isTicket);
-  const chips   = g.entries.filter(e => !e.isTicket && e.prize && e.prize !== '0');
   const podiumLabel = isMon ? '🏆 Podium' : (tickets.length > 0 ? '🎫 Ticket Winners' : '🏆 Results');
 
   html += `<div class="card"><div class="card-head">${podiumLabel}</div>`;
@@ -1457,7 +1458,7 @@ function renderGameResults(g) {
 
   if (g.entries.length > 0) {
     html += `<div class="card" style="margin-top:14px">`;
-    html += `<div class="card-head">📋 Full Results — ${g.entries.length} In The Money</div>`;
+    html += `<div class="card-head">📋 Full Results — ${itmCount} In The Money</div>`;
     html += `<div class="tbl-wrap"><table id="tbl-latest">`;
     html += `<thead><tr>
       <th class="sortable ctr" data-col="0" data-type="num" style="width:46px">Pos</th>
